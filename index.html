@@ -38,7 +38,6 @@
       cursor: none;
     }
 
-    /* Sparkle */
     #cursor {
       position: fixed;
       width: 7px; height: 7px;
@@ -49,321 +48,288 @@
       transform: translate(-50%, -50%);
       mix-blend-mode: screen;
     }
-    #sparkle-canvas {
-      position: fixed; inset: 0;
-      pointer-events: none;
-      z-index: 9998;
-    }
+    #sparkle-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9998; }
 
-    /* Watercolor bg */
-    #wc {
-      position: fixed; inset: 0;
-      pointer-events: none; z-index: 0; overflow: hidden;
-    }
+    #wc { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
     #wc svg { width: 100%; height: 100%; }
 
-    /* Layout */
+    /* Layout: three columns, two EQUAL rows.
+       Col 1: header / vol.  Col 2: bio / projects.  Col 3: single tall card
+       spanning both rows (Current + Past Experience). */
     #app {
       position: relative;
       z-index: 1;
       height: 100vh;
       display: grid;
-      grid-template-columns: 260px 1fr 1.4fr;
-      grid-template-rows: auto 1fr 1fr;
+      grid-template-columns: 280px 1fr 1.4fr;
+      grid-template-rows: 1fr 1fr;
       gap: 10px;
       padding: 14px;
     }
 
-    /* Cards */
     .card {
       background: rgba(11,19,32,0.82);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 18px 20px;
+      padding: 20px 22px;
       backdrop-filter: blur(14px);
       overflow: hidden;
       box-shadow: 0 0 0 0.5px rgba(180,200,230,0.06) inset, 0 4px 24px rgba(0,0,0,0.35);
     }
 
-    /* ── Header card (top left) ── */
+    /* ── Header (col 1, row 1) ── */
     #card-header {
       grid-column: 1;
       grid-row: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 20px 22px;
+      overflow: hidden;
     }
+    .header-top {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(168,180,200,0.15) transparent;
+    }
+    .header-top::-webkit-scrollbar { width: 3px; }
+    .header-top::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
 
     .name {
       font-family: var(--font-display);
-      font-size: 1.85rem;
+      font-size: 1.9rem;
       font-weight: 500;
       line-height: 1.05;
       color: var(--silver-bright);
       white-space: nowrap;
       text-shadow: 0 0 40px rgba(180,200,230,0.25);
     }
-
-    .title-line {
-      font-size: 0.72rem;
-      color: var(--silver);
-      letter-spacing: 0.08em;
-      margin-top: 5px;
-    }
+    .uni-line { font-size: 0.74rem; color: var(--silver); letter-spacing: 0.06em; margin-top: 7px; }
+    .tagline { font-family: var(--font-display); font-style: italic; font-size: 0.85rem; color: var(--lilac); margin-top: 4px; }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.65rem;
+      font-size: 0.66rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--silver);
       border: 1px solid rgba(168,180,200,0.2);
       border-radius: 20px;
-      padding: 4px 10px;
-      margin-top: 10px;
+      padding: 5px 11px;
+      margin-top: 14px;
       width: fit-content;
     }
-    .status-pill::before {
-      content: '';
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: var(--lilac);
-      flex-shrink: 0;
-    }
+    .status-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--lilac); flex-shrink: 0; }
 
-    .social-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-    }
+    .skills-mini { margin-top: 18px; }
+
+    .social-row { display: flex; gap: 10px; margin-top: 16px; flex-shrink: 0; }
     .social-row a {
       text-decoration: none;
       color: var(--silver-dim);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       transition: color 0.2s, border-color 0.2s;
       cursor: none;
     }
     .social-row a:hover { color: var(--white); border-color: rgba(168,180,200,0.3); }
 
-    /* ── Bio card (top middle) ── */
-    #card-bio {
-      grid-column: 2;
-      grid-row: 1;
+    /* ── Bio (col 2, row 1) ── */
+    #card-bio { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; overflow: hidden; }
+    #card-bio .section-label { flex-shrink: 0; }
+    .bio-scroll {
+      flex: 1;
+      min-height: 0;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(168,180,200,0.15) transparent;
     }
-    #card-bio p {
-      color: var(--silver);
-      font-size: 0.88rem;
-      line-height: 1.7;
-    }
+    .bio-scroll.is-overflowing { justify-content: flex-start; }
+    .bio-scroll::-webkit-scrollbar { width: 3px; }
+    .bio-scroll::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
+    #card-bio p { color: var(--silver); font-size: 0.94rem; line-height: 1.75; }
     #card-bio p strong { color: var(--white); font-weight: 400; }
     #card-bio a { color: var(--blush); text-decoration: none; }
 
-    /* ── Currently card (top right) ── */
-    #card-currently {
+    /* ── Experience (col 3, full height: rows 1-2) ── */
+    #card-exp-full {
       grid-column: 3;
-      grid-row: 1;
-    }
-    .currently-label {
-      font-size: 0.6rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--silver-dim);
-      margin-bottom: 10px;
-    }
-    .currently-item {
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 9px;
-      padding-bottom: 9px;
-      border-bottom: 1px solid var(--border);
-    }
-    .currently-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .currently-role { font-size: 0.8rem; color: var(--white); font-weight: 400; }
-    .currently-org { font-size: 0.72rem; color: var(--blush); }
-    .cert-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-    .cert-tag {
-      font-size: 0.6rem;
-      letter-spacing: 0.06em;
-      padding: 2px 8px;
-      border: 1px solid rgba(168,180,200,0.15);
-      border-radius: 3px;
-      color: var(--silver-dim);
-    }
-
-    /* ── Experience card (right col, rows 2-3) ── */
-    #card-exp {
-      grid-column: 3;
-      grid-row: 2 / 4;
+      grid-row: 1 / 3;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
     .section-label {
-      font-size: 0.6rem;
+      font-size: 0.62rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--silver-dim);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       flex-shrink: 0;
+    }
+
+    .exp-current-block { flex-shrink: 0; }
+
+    .currently-item {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .currently-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .currently-role { font-size: 0.86rem; color: var(--white); font-weight: 400; }
+    .currently-org { font-size: 0.76rem; color: var(--blush); margin-top: 1px; }
+
+    .capm-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(201,189,232,0.14), rgba(232,196,212,0.07));
+      border: 1px solid rgba(201,189,232,0.35);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-top: 16px;
+      box-shadow: 0 0 24px rgba(201,189,232,0.08);
+    }
+    .capm-badge-icon { font-size: 1.35rem; line-height: 1; }
+    .capm-badge-title { font-size: 0.86rem; color: var(--white); font-weight: 400; }
+    .capm-badge-sub { font-size: 0.68rem; color: var(--lilac); margin-top: 1px; }
+
+    .cert-note { font-size: 0.7rem; color: var(--silver-dim); margin-top: 10px; line-height: 1.6; }
+
+    .exp-past-block {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
     }
 
     .exp-scroll {
       overflow-y: auto;
       flex: 1;
+      min-height: 0;
       scrollbar-width: thin;
       scrollbar-color: rgba(168,180,200,0.15) transparent;
+      padding-right: 4px;
     }
     .exp-scroll::-webkit-scrollbar { width: 3px; }
     .exp-scroll::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
 
-    .exp-row {
-      display: flex;
-      flex-direction: column;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-    }
+    .exp-row { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .exp-row:first-child { padding-top: 0; }
     .exp-row:last-child { border-bottom: none; }
 
-    .exp-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 6px;
-    }
-    .exp-role { font-size: 0.8rem; color: var(--silver-bright); font-weight: 400; line-height: 1.3; }
-    .exp-date { font-size: 0.62rem; color: var(--silver-dim); white-space: nowrap; flex-shrink: 0; }
-    .exp-org { font-size: 0.7rem; color: var(--blush); margin-top: 1px; }
-    .exp-desc { font-size: 0.72rem; color: var(--silver-dim); margin-top: 2px; line-height: 1.45; }
+    .exp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .exp-role { font-size: 0.85rem; color: var(--silver-bright); font-weight: 400; line-height: 1.3; }
+    .exp-date { font-size: 0.66rem; color: var(--silver-dim); white-space: nowrap; flex-shrink: 0; }
+    .exp-org { font-size: 0.75rem; color: var(--blush); margin-top: 2px; }
+    .exp-desc { font-size: 0.77rem; color: var(--silver-dim); margin-top: 3px; line-height: 1.5; }
 
-    /* ── Projects card (middle, rows 2-3) ── */
-    #card-projects {
-      grid-column: 2;
-      grid-row: 2 / 3;
-      display: flex;
-      flex-direction: column;
-    }
+    /* ── Projects (col 2, row 2) ── */
+    #card-projects { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; overflow: hidden; }
 
     .proj-grid {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(168,180,200,0.15) transparent;
     }
+    .proj-grid::-webkit-scrollbar { width: 3px; }
+    .proj-grid::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
 
     .proj-item {
       background: rgba(8,12,18,0.5);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 12px 14px;
+      padding: 15px 17px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
       transition: border-color 0.2s, background 0.2s;
-      position: relative;
+      flex-shrink: 0;
     }
     .proj-item:hover { border-color: rgba(168,180,200,0.22); background: rgba(20,32,53,0.6); }
     .proj-item-top { display: flex; justify-content: space-between; align-items: flex-start; }
-    .proj-name { font-size: 0.85rem; font-weight: 400; color: var(--white); }
-    .proj-arrow {
-      font-size: 0.7rem;
-      color: var(--silver-dim);
-      text-decoration: none;
-      cursor: none;
-      transition: color 0.2s;
-    }
+    .proj-name { font-size: 0.96rem; font-weight: 400; color: var(--white); }
+    .proj-arrow { font-size: 0.75rem; color: var(--silver-dim); text-decoration: none; cursor: none; transition: color 0.2s; }
     .proj-arrow:hover { color: var(--silver); }
-    .proj-type-tag { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--silver-dim); }
-    .proj-desc-text { font-size: 0.75rem; color: var(--silver-dim); line-height: 1.5; }
+    .proj-type-tag { font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--silver-dim); }
+    .proj-desc-text { font-size: 0.82rem; color: var(--silver-dim); line-height: 1.55; }
 
-    /* ── Skills + Volunteering (right col rows 2-3) ── */
-    #card-skills {
-      grid-column: 2;
-      grid-row: 3;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .skills-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      flex: 1;
-    }
+    /* ── Skill tags (used in header) ── */
     .skill-group-label {
-      font-size: 0.6rem;
+      font-size: 0.62rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--silver-dim);
-      margin-bottom: 6px;
-      padding-bottom: 4px;
+      margin-bottom: 7px;
+      margin-top: 14px;
+      padding-bottom: 5px;
       border-bottom: 1px solid var(--border);
     }
-    .skill-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-    .skill-tag {
-      font-size: 0.65rem;
-      padding: 2px 7px;
-      border: 1px solid rgba(180,200,230,0.18);
-      border-radius: 3px;
-      color: var(--silver);
-    }
+    .skills-mini .skill-group-label:first-child { margin-top: 0; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .skill-tag { font-size: 0.68rem; padding: 3px 8px; border: 1px solid rgba(180,200,230,0.18); border-radius: 3px; color: var(--silver); }
 
-    /* ── Volunteering card ── */
-    #card-vol {
-      grid-column: 1;
-      grid-row: 2 / 4;
-      display: flex;
-      flex-direction: column;
-    }
+    /* ── Volunteering (col 1, row 2) ── */
+    #card-vol { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; overflow: hidden; }
 
     .vol-count {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: 1.6rem;
       color: var(--silver-bright);
       line-height: 1;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
       text-shadow: 0 0 30px rgba(180,200,230,0.3);
+      flex-shrink: 0;
     }
-    .vol-sub {
-      font-size: 0.72rem;
-      color: var(--silver);
-      margin-bottom: 10px;
+    .vol-sub { font-size: 0.78rem; color: var(--silver); margin-bottom: 12px; flex-shrink: 0; }
+    .vol-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(168,180,200,0.15) transparent;
     }
-    .vol-pills { display: flex; flex-wrap: wrap; gap: 5px; overflow: hidden; }
-    .vol-pill {
-      font-size: 0.65rem;
-      padding: 3px 9px;
-      border: 1px solid rgba(180,200,230,0.12);
-      border-radius: 20px;
-      color: var(--silver-dim);
-    }
+    .vol-pills::-webkit-scrollbar { width: 3px; }
+    .vol-pills::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
+    .vol-pill { font-size: 0.7rem; padding: 4px 10px; border: 1px solid rgba(180,200,230,0.12); border-radius: 20px; color: var(--silver-dim); flex-shrink: 0; }
     .vol-pill.highlight { color: var(--silver); border-color: rgba(180,200,230,0.25); }
 
     @media (max-width: 1024px) {
       html, body { overflow: auto; }
-      #app {
-        height: auto;
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto;
-      }
+      #app { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
       #card-header { grid-column: 1; grid-row: 1; }
       #card-bio { grid-column: 2; grid-row: 1; }
-      #card-currently { grid-column: 1 / 3; grid-row: 2; }
-      #card-exp { grid-column: 1 / 3; grid-row: 3; max-height: 400px; }
-      #card-projects { grid-column: 1; grid-row: 4; }
-      #card-skills { grid-column: 2; grid-row: 4; }
-      #card-vol { grid-column: 1 / 3; grid-row: 5; }
+      #card-exp-full { grid-column: 1 / 3; grid-row: 2; max-height: 600px; }
+      #card-projects { grid-column: 1 / 3; grid-row: 3; max-height: 500px; }
+      #card-vol { grid-column: 1 / 3; grid-row: 4; max-height: 300px; }
       body { cursor: auto; }
       #cursor, #sparkle-canvas { display: none; }
     }
@@ -392,10 +358,29 @@
 
   <!-- Header -->
   <div class="card" id="card-header">
-    <div>
+    <div class="header-top">
       <div class="name">Zainab Khan</div>
-      <div class="title-line">University of Toronto · Strategy, Research, People</div>
+      <div class="uni-line">University of Toronto</div>
+      <div class="tagline">Project Management, Strategy &amp; Tech</div>
       <div class="status-pill">Open to Winter Internships</div>
+
+      <div class="skills-mini">
+        <div class="skill-group-label">Core Skills</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Project Management</span>
+          <span class="skill-tag">Business Analysis</span>
+          <span class="skill-tag">Problem Solving</span>
+          <span class="skill-tag">Leadership</span>
+        </div>
+        <div class="skill-group-label">Tools</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Microsoft Excel</span>
+          <span class="skill-tag">Asana</span>
+          <span class="skill-tag">Jira</span>
+          <span class="skill-tag">Salesforce</span>
+          <span class="skill-tag">Python</span>
+        </div>
+      </div>
     </div>
     <div class="social-row">
       <a href="mailto:zainabb.khan@mail.utoronto.ca">Email</a>
@@ -406,130 +391,111 @@
 
   <!-- Bio -->
   <div class="card" id="card-bio">
-    <p>
-      I'm a student at the <strong>University of Toronto</strong> and spend most of my time at the intersection of data, people, and systems. I've worked in health research, business analysis, and technical operations - not because I couldn't pick a lane, but because I find all of it interesting and it fits my strengths.<br /><br />
-      Right now I'm a <strong>Technical Operations Intern at Dayforce</strong>, while actively working at a stealth startup. I'm looking for <strong>winter internships</strong> in project management, strategy, ops, or anything at the intersection of health and tech. Outside of that: I enjoy photography, share food content at <a href="https://instagram.com/teastheday" target="_blank">@teastheday</a>, and love building and organizing things. I've also logged 2,000+ hours of volunteering - giving back has always been part of who I am.
-    </p>
-  </div>
-
-  <!-- Currently -->
-  <div class="card" id="card-currently">
-    <div class="currently-label">Currently</div>
-    <div class="currently-item">
-      <span class="currently-role">Technical Operations Intern</span>
-      <span class="currently-org">Dayforce</span>
-    </div>
-    <div class="currently-item">
-      <span class="currently-role">Research Assistant</span>
-      <span class="currently-org">MAPELab, Rotman - University of Toronto</span>
-    </div>
-    <div class="currently-item">
-      <span class="currently-role">Campus Leader</span>
-      <span class="currently-org">Notion</span>
-    </div>
-    <div class="cert-row">
-      <span class="cert-tag">CAPM Candidate</span>
-      <span class="cert-tag">Google PM</span>
-      <span class="cert-tag">Bloomberg BMC</span>
-      <span class="cert-tag">GCP Certified</span>
+    <div class="section-label">About</div>
+    <div class="bio-scroll">
+      <p>
+        I'm a student at the <strong>University of Toronto</strong>, spending most of my time at the intersection of data, management, and systems. I've worked across healthcare research, project management, and technical operations - not because I couldn't pick a lane, but because each one draws on the same strengths: organizing complexity, working with people, and finding structure in ambiguity.<br /><br />
+        Right now I'm a <strong>Technical Operations Intern at Dayforce</strong>, while leading Notion's presence on campus at the University of Toronto. I'm looking for <strong>winter internships</strong> in project management, strategy, ops, or anything at the intersection of health and tech. Outside of that: I enjoy photography, share food content at <a href="https://instagram.com/teastheday" target="_blank">@teastheday</a>, and love building and organizing things. I've also logged 2,000+ hours of volunteering - giving back has always been part of who I am.
+      </p>
     </div>
   </div>
 
-  <!-- Experience -->
-  <div class="card" id="card-exp">
-    <div class="section-label">Experience</div>
-    <div class="exp-scroll">
+  <!-- Experience: Current + Past, one full-height box -->
+  <div class="card" id="card-exp-full">
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Technical Operations Intern</span>
-          <span class="exp-date">Sep 2026 - Present</span>
-        </div>
-        <span class="exp-org">Dayforce</span>
-        <span class="exp-desc">Supporting technical operations, process improvement, and cross-functional coordination at a leading HCM platform.</span>
+    <div class="exp-current-block">
+      <div class="section-label">Current</div>
+      <div class="currently-item">
+        <span class="currently-role">Technical Operations Intern</span>
+        <span class="currently-org">Dayforce</span>
+      </div>
+      <div class="currently-item">
+        <span class="currently-role">Research Assistant</span>
+        <span class="currently-org">MAPELab, Rotman School of Management - University of Toronto</span>
+      </div>
+      <div class="currently-item">
+        <span class="currently-role">Campus Leader</span>
+        <span class="currently-org">Notion</span>
       </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Campus Leader</span>
-          <span class="exp-date">Aug 2026 - Present</span>
+      <div class="capm-badge">
+        <span class="capm-badge-icon">🎓</span>
+        <div>
+          <div class="capm-badge-title">CAPM Candidate</div>
+          <div class="capm-badge-sub">Project Management Institute</div>
         </div>
-        <span class="exp-org">Notion</span>
-        <span class="exp-desc">Growing Notion's presence at University of Toronto through events and community building.</span>
       </div>
+      <div class="cert-note">Also certified: Google Project Management · Bloomberg Market Concepts · Google Cloud (GCP)</div>
+    </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Fellow</span>
-          <span class="exp-date">Jul 2026 - Present</span>
+    <div class="exp-past-block">
+      <div class="section-label">Past Experience</div>
+      <div class="exp-scroll">
+
+        <div class="exp-row">
+          <div class="exp-top">
+            <span class="exp-role">Fellow</span>
+            <span class="exp-date">Jul 2026 - Present</span>
+          </div>
+          <span class="exp-org">Intern Insider</span>
+          <span class="exp-desc">Selected fellow contributing to a community helping students navigate internships and early careers.</span>
         </div>
-        <span class="exp-org">Intern Insider</span>
-        <span class="exp-desc">Selected fellow contributing to a community helping students navigate internships and early careers.</span>
-      </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Case Manager Intern</span>
-          <span class="exp-date">Jun - Aug 2026</span>
+        <div class="exp-row">
+          <div class="exp-top">
+            <span class="exp-role">Case Manager Intern</span>
+            <span class="exp-date">Jun - Aug 2026</span>
+          </div>
+          <span class="exp-org">Sentrex Health Solutions</span>
+          <span class="exp-desc">Managed patient cases across specialty pharmacy workflows using Salesforce and PM methodologies.</span>
         </div>
-        <span class="exp-org">Sentrex Health Solutions</span>
-        <span class="exp-desc">Managed patient cases across specialty pharmacy workflows using Salesforce and PM methodologies.</span>
-      </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Research Assistant</span>
-          <span class="exp-date">Sep 2025 - Present</span>
+        <div class="exp-row">
+          <div class="exp-top">
+            <span class="exp-role">Business and Financial Analyst</span>
+            <span class="exp-date">Jan - Apr 2026</span>
+          </div>
+          <span class="exp-org">Your Downtown Doula (via Riipen)</span>
+          <span class="exp-desc">Evaluated healthcare market expansion feasibility; financial modelling, competitor analysis, workflow systems in Jira and Asana.</span>
         </div>
-        <span class="exp-org">MAPELab, Rotman - University of Toronto</span>
-        <span class="exp-desc">Quantitative analysis on organizational datasets using Python, R, and Excel; executive-style research reports for faculty.</span>
-      </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Business and Financial Analyst</span>
-          <span class="exp-date">Jan - Apr 2026</span>
+        <div class="exp-row">
+          <div class="exp-top">
+            <span class="exp-role">Research Assistant</span>
+            <span class="exp-date">Oct 2025 - Mar 2026</span>
+          </div>
+          <span class="exp-org">Munk School of Global Affairs - University of Toronto</span>
+          <span class="exp-desc">On-call research support; streamlined datasets and processes in Excel and Python for global affairs faculty.</span>
         </div>
-        <span class="exp-org">Your Downtown Doula (via Riipen)</span>
-        <span class="exp-desc">Evaluated healthcare market expansion feasibility; financial modelling, competitor analysis, workflow systems in Jira and Asana.</span>
-      </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Research Assistant</span>
-          <span class="exp-date">Oct 2025 - Mar 2026</span>
+        <div class="exp-row">
+          <div class="exp-top">
+            <span class="exp-role">Peer Career Facilitator</span>
+            <span class="exp-date">Sep 2025 - Mar 2026</span>
+          </div>
+          <span class="exp-org">Career Exploration and Education, University of Toronto</span>
+          <span class="exp-desc">Coordinated programming for 200+ students; facilitated Stripe, Google info sessions; 1-on-1 resume advising.</span>
         </div>
-        <span class="exp-org">Munk School of Global Affairs - University of Toronto</span>
-        <span class="exp-desc">On-call research support; streamlined datasets and processes in Excel and Python for global affairs faculty.</span>
-      </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Peer Career Facilitator</span>
-          <span class="exp-date">Sep 2025 - Mar 2026</span>
+        <div class="exp-row">
+          <div class="exp-top">
+            <span class="exp-role">Research Assistant</span>
+            <span class="exp-date">Jul - Dec 2025</span>
+          </div>
+          <span class="exp-org">UHN / St. Michael's Hospital</span>
+          <span class="exp-desc">Nutritional sciences research on plant-based diets using SQL and Python under GCP protocols.</span>
         </div>
-        <span class="exp-org">Career Exploration and Education, University of Toronto</span>
-        <span class="exp-desc">Coordinated programming for 200+ students; facilitated Stripe, Google info sessions; 1-on-1 resume advising.</span>
-      </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Research Assistant</span>
-          <span class="exp-date">Jul - Dec 2025</span>
+        <div class="exp-row">
+          <div class="exp-top">
+            <span class="exp-role">Summer Consulting Intern</span>
+            <span class="exp-date">May - Aug 2024</span>
+          </div>
+          <span class="exp-org">Prollenium Medical Technologies</span>
+          <span class="exp-desc">Root cause analysis on R&amp;D workflow issue (~$2K loss); risk assessments and revised operating procedures.</span>
         </div>
-        <span class="exp-org">UHN / St. Michael's Hospital</span>
-        <span class="exp-desc">Nutritional sciences research on plant-based diets using SQL and Python under GCP protocols.</span>
-      </div>
 
-      <div class="exp-row">
-        <div class="exp-top">
-          <span class="exp-role">Summer Consulting Intern</span>
-          <span class="exp-date">May - Aug 2024</span>
-        </div>
-        <span class="exp-org">Prollenium Medical Technologies</span>
-        <span class="exp-desc">Root cause analysis on R&D workflow issue (~$2K loss); risk assessments and revised operating procedures.</span>
       </div>
-
     </div>
   </div>
 
@@ -565,53 +531,6 @@
         <span class="proj-desc-text">Cross-species framework to quantify splice site strength and uncover evolutionary patterns in vertebrate splicing.</span>
       </div>
 
-    </div>
-  </div>
-
-  <!-- Skills -->
-  <div class="card" id="card-skills">
-    <div class="section-label">Skills</div>
-    <div class="skills-cols">
-      <div>
-        <div class="skill-group-label">Strategy and PM</div>
-        <div class="skill-tags">
-          <span class="skill-tag">CAPM</span>
-          <span class="skill-tag">Stakeholder Mgmt</span>
-          <span class="skill-tag">Jira</span>
-          <span class="skill-tag">Asana</span>
-          <span class="skill-tag">Notion</span>
-          <span class="skill-tag">Program Design</span>
-        </div>
-      </div>
-      <div>
-        <div class="skill-group-label">Data and Research</div>
-        <div class="skill-tags">
-          <span class="skill-tag">Python</span>
-          <span class="skill-tag">R</span>
-          <span class="skill-tag">SQL</span>
-          <span class="skill-tag">Excel</span>
-          <span class="skill-tag">Power BI</span>
-          <span class="skill-tag">HTML/CSS</span>
-          <span class="skill-tag">Supabase</span>
-        </div>
-      </div>
-      <div>
-        <div class="skill-group-label">People</div>
-        <div class="skill-tags">
-          <span class="skill-tag">Facilitation</span>
-          <span class="skill-tag">Public Speaking</span>
-          <span class="skill-tag">Community</span>
-          <span class="skill-tag">Mentorship</span>
-        </div>
-      </div>
-      <div>
-        <div class="skill-group-label">Exploring</div>
-        <div class="skill-tags">
-          <span class="skill-tag">Product Mgmt</span>
-          <span class="skill-tag">Technical Ops</span>
-          <span class="skill-tag">Healthcare Mgmt</span>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -671,6 +590,17 @@
       });
     }
   });
+
+  function checkBioOverflow() {
+    const el = document.querySelector('.bio-scroll');
+    if (!el) return;
+    el.classList.toggle('is-overflowing', el.scrollHeight > el.clientHeight + 1);
+  }
+  checkBioOverflow();
+  window.addEventListener('resize', checkBioOverflow);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(checkBioOverflow);
+  }
 
   function animate() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
