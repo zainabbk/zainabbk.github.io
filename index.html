@@ -3,620 +3,957 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zainab Khan</title>
+  <title>Zainab Khan | Data, Automation &amp; Project Management</title>
+  <meta name="description" content="Zainab Khan, University of Toronto statistics student working in data, automation and project management. Open to summer and fall 2027 internships." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <style>
+    /* Plan: white paper, black ink, deep red used for state, emphasis and structure.
+       Layout: single screen. Top bar with tabs, a stage that swaps views, a black footer bar.
+       Approach, Experience, Tools, Skills and Projects are linked: click any role, tool or skill
+       and jump to where it shows up elsewhere. */
     :root {
-      --black:         #060a10;
-      --navy:          #0a1520;
-      --card:          #0d1b2a;
-      --card-hover:    #112236;
-      --border:        rgba(180,200,230,0.16);
-      --silver:        #c2d0e8;
-      --silver-dim:    #7a8fa8;
-      --silver-bright: #dde8f5;
-      --lilac:         #c9bde8;
-      --blush:         #e8c4d4;
-      --white:         #f0f4fa;
-      --font-display: 'Playfair Display', serif;
-      --font-body:    'Outfit', sans-serif;
+      --paper:   #ffffff;
+      --raise:   #f6f6f7;
+      --ink:     #0a0a0a;
+      --ink-2:   #3d3d43;
+      --ink-3:   #6b6b73;
+      --line:    #e2e2e6;
+      --accent:  #8e0b1d;
+      --accent-dark: #6a0814;
+      --accent-soft: #f8e3e6;
+      --display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --body:    'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --dw: 700; --dt: -.04em; --ds: .72; --dm: .76;
+      color-scheme: light;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { background: var(--paper); color: var(--ink-2); font-family: var(--body); font-size: 15.5px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow: hidden; }
+    body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 5px; background: var(--accent); z-index: 70; }
+    button { font: inherit; color: inherit; background: none; border: 0; text-align: left; }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    strong { color: var(--ink); font-weight: 600; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 
-    body {
-      background: var(--black);
-      color: var(--white);
-      font-family: var(--font-body);
-      font-weight: 300;
-      font-size: 13px;
-      line-height: 1.5;
-      cursor: none;
+    .has-cursor, .has-cursor * { cursor: none !important; }
+    #dot { position: fixed; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); display: none; }
+    #sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 9998; display: none; }
+    .has-cursor #dot, .has-cursor #sparkles { display: block; }
+
+    .app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+
+    /* ---------- top bar ---------- */
+    .top { display: flex; align-items: center; gap: 32px; padding: 5px clamp(20px, 4vw, 56px) 0; height: 73px; border-bottom: 1px solid var(--line); }
+    .brand { position: relative; width: 44px; height: 36px; display: block; font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 36px; color: var(--accent); letter-spacing: -.04em; }
+    .brand .g { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: translateY(10px) rotate(-12deg) scale(.8); transition: opacity .25s, transform .35s cubic-bezier(.3,1.4,.5,1); }
+    .brand .g.on { opacity: 1; transform: none; }
+    .brand svg { width: 30px; height: 30px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .brand svg .f { fill: var(--accent); stroke: none; }
+    .tabs { position: relative; display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { position: relative; padding: 22px 13px; font-size: .95rem; font-weight: 500; color: var(--ink-3); white-space: nowrap; transition: color .2s; }
+    .tab:hover, .tab[aria-selected="true"] { color: var(--ink); }
+    #ink { position: absolute; bottom: 0; left: 0; height: 3px; width: 0; background: var(--accent); transition: transform .35s cubic-bezier(.3,.8,.3,1), width .35s cubic-bezier(.3,.8,.3,1); }
+
+    /* ---------- stage ---------- */
+    .stage { min-height: 0; position: relative; }
+    .view { height: 100%; padding: clamp(24px, 4vh, 48px) clamp(20px, 4vw, 56px); overflow: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+
+    h2.t { font-family: var(--display); font-weight: var(--dw); font-size: calc(clamp(2rem, 3.2vw, 2.8rem) * var(--dm)); line-height: 1.08; color: var(--ink); letter-spacing: calc(var(--dt) / 2); }
+
+    /* ---------- about ---------- */
+    .about { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); column-gap: clamp(32px, 6vw, 96px); align-content: start; }
+    .shelf { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .obj { position: relative; display: grid; justify-items: center; gap: 6px; width: 88px; padding: 10px 4px 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); text-align: center; transition: transform .25s cubic-bezier(.3,1.6,.5,1), border-color .2s, background .2s; }
+    .obj svg { width: 58px; height: 58px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .obj svg .r { stroke: var(--accent); }
+    .obj svg .rf { fill: var(--accent); stroke: none; }
+    .obj small { font-size: .78rem; font-weight: 500; color: var(--ink-3); line-height: 1.2; transition: color .2s; }
+    .obj:hover, .obj.on { transform: translateY(-5px) rotate(-1.5deg); border-color: var(--accent); background: var(--accent-soft); }
+    .obj:hover small, .obj.on small { color: var(--accent); }
+    .obj svg * { transform-box: fill-box; transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .3s, fill .3s; }
+    /* camera: iris turns and closes */
+    .cam .iris { transform-origin: center; }
+    .cam:hover .iris, .cam.on .iris { transform: rotate(120deg) scale(.55); }
+    /* cup: steam rises */
+    .cup .steam path { opacity: .25; stroke-dasharray: 14; }
+    .cup:hover .steam path, .cup.on .steam path { opacity: 1; animation: steam 1.3s ease-in-out infinite; }
+    .cup .steam path:nth-child(2) { animation-delay: .25s !important; }
+    .cup .steam path:nth-child(3) { animation-delay: .5s !important; }
+    @keyframes steam { 0% { stroke-dashoffset: 14; transform: translateY(4px); } 60% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -14; transform: translateY(-5px); opacity: 0; } }
+    .cup .lid { transform-origin: center; }
+    /* mountain: sun rises */
+    .mtn .sun { transform: translateY(12px); fill: var(--ink); }
+    .mtn:hover .sun, .mtn.on .sun { transform: translateY(-2px); fill: var(--accent); }
+    .mtn .flag { transform-origin: bottom left; transform: scaleY(0); }
+    .mtn:hover .flag, .mtn.on .flag { transform: scaleY(1); }
+    /* book: page flips */
+    .bok .page { transform-origin: left center; }
+    .bok:hover .page, .bok.on .page { transform: scaleX(-1); }
+    /* controller: d-pad tilts, buttons press */
+    .pad .dpad { transform-origin: center; }
+    .pad:hover .dpad, .pad.on .dpad { transform: rotate(-12deg); }
+    .pad .b { transform-origin: center; }
+    .pad:hover .b, .pad.on .b { transform: scale(.7); fill: var(--accent); }
+    .plus { position: absolute; top: 4px; right: 12px; font-weight: 700; color: var(--accent); pointer-events: none; animation: plus .8s ease-out forwards; }
+    @keyframes plus { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-26px); } }
+    #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 9997; }
+    #flash.go { animation: flash .35s ease-out; }
+    @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+    .hero .ch { display: inline-block; transition: transform .25s cubic-bezier(.3,1.6,.5,1), color .2s; }
+    .hero .ch:hover { color: var(--accent); transform: translateY(-8px) rotate(-5deg); }
+    .hero { font-family: var(--display); font-weight: var(--dw); font-size: calc(clamp(3.6rem, 9vw, 7.6rem) * var(--ds)); line-height: .94; letter-spacing: var(--dt); color: var(--ink); }
+    .hero-sub { margin-top: 20px; color: var(--ink); font-size: 1.05rem; }
+    .hero-sub span { display: block; color: var(--ink-3); font-size: .95rem; }
+    .hero-sub b { display: block; font-weight: 600; color: var(--accent); margin-top: 8px; font-size: 1.15rem; }
+    .bio { margin-top: 26px; max-width: 62ch; display: grid; gap: 1em; }
+    .bio a { color: var(--accent); font-weight: 500; border-bottom: 1px solid rgba(142,11,29,.3); }
+    .bio a:hover { border-color: var(--accent); }
+
+    .side h3 { font-size: .88rem; font-weight: 600; color: var(--accent); margin: 0 0 6px; }
+    .side section + section { margin-top: 28px; }
+    .row { display: grid; width: 100%; padding: 13px 0 13px 16px; border-top: 1px solid var(--line); position: relative; transition: padding .2s, background .2s; }
+    .row:last-child { border-bottom: 1px solid var(--line); }
+    .row::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; background: var(--accent); transform: scaleY(0); transition: transform .2s; }
+    .row:hover { padding-left: 22px; }
+    .row:hover::before { transform: scaleY(1); }
+    .row b { font-weight: 600; color: var(--ink); }
+    .row span { font-size: .92rem; color: var(--ink-3); }
+    .row.capm { background: var(--accent); border-color: var(--accent); border-radius: 8px; padding: 16px 20px; margin-top: 8px; }
+    .row.capm::before { display: none; }
+    .row.capm b { color: #fff; font-size: 1.15rem; }
+    .row.capm span { color: #fff; opacity: .82; }
+    .row.capm:hover { padding-left: 20px; background: var(--accent-dark); }
+
+    /* ---------- master and detail ---------- */
+    .md { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); height: 100%; min-height: 0; }
+    .md.wide { grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); }
+    .md > .list { min-height: 0; overflow: auto; padding-right: 10px; }
+    .md > .detail { min-height: 0; overflow: auto; }
+    .view.md { overflow: hidden; padding-bottom: 0; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; position: sticky; top: 0; background: var(--paper); padding-bottom: 6px; z-index: 1; }
+    .chip { font-size: .86rem; font-weight: 500; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 13px; transition: background .2s, color .2s, border-color .2s; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .item { display: grid; width: 100%; padding: 14px 0 14px 16px; border-top: 1px solid var(--line); position: relative; }
+    .item::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: var(--accent); transform: scaleY(0); transition: transform .2s; }
+    .item .n { color: var(--ink-2); font-weight: 500; transition: color .2s; line-height: 1.3; }
+    .item .o { font-size: .9rem; color: var(--ink-3); }
+    .item .d { font-size: .82rem; color: var(--ink-3); margin-top: 2px; }
+    .item:hover .n { color: var(--ink); }
+    .item[aria-current="true"] .n { color: var(--ink); font-weight: 600; }
+    .item[aria-current="true"]::before { transform: scaleY(1); }
+    .item[aria-current="true"] { background: linear-gradient(90deg, rgba(142,11,29,.07), transparent 70%); }
+    .item .num { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 12px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font-size: .8rem; font-weight: 600; }
+    .item[aria-current="true"] .num { background: var(--accent); color: #fff; }
+
+    .swap { animation: swap .28s cubic-bezier(.3,.8,.3,1); }
+    @keyframes swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .detail .meta { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: .95rem; }
+    .detail .org { color: var(--accent); font-weight: 600; }
+    .detail .when { color: var(--ink-3); }
+    .soon { font-size: .8rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 1px 10px; }
+    .detail ul.pts { margin-top: 20px; display: grid; gap: 11px; max-width: 66ch; }
+    .detail ul.pts li { position: relative; padding-left: 22px; color: var(--ink-2); }
+    .detail ul.pts li::before { content: ''; position: absolute; left: 0; top: .78em; width: 10px; height: 2px; background: var(--accent); }
+    .detail p.lead { margin-top: 18px; max-width: 60ch; }
+    .links { margin-top: 28px; display: grid; gap: 18px; }
+    .links h4 { font-size: .88rem; font-weight: 600; color: var(--accent); margin-bottom: 7px; }
+    .links .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 500; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 13px 4px 11px; background: var(--raise); transition: border-color .2s, transform .2s, background .2s; }
+    .pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .pill svg { width: 15px; height: 15px; fill: var(--ink-2); transition: fill .2s; }
+    .pill:hover svg { fill: var(--brand); }
+    .pill .mono { font-size: .68rem; }
+    .pill.plain { padding-left: 13px; }
+    .pill.step { background: var(--accent); border-color: var(--accent); color: #fff; padding: 7px 18px; }
+    .pill.step:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+    /* ---------- as-is / to-be ---------- */
+    .flow { margin-top: 26px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--raise); max-width: 66ch; }
+    .flow-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .flow-top p { font-size: .85rem; color: var(--ink-3); }
+    .switch { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); position: relative; }
+    .switch button { position: relative; z-index: 1; padding: 5px 16px; border-radius: 999px; font-size: .88rem; font-weight: 600; color: var(--ink-3); transition: color .25s; }
+    .switch button[aria-pressed="true"] { color: #fff; }
+    .switch i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--accent); transition: transform .35s cubic-bezier(.3,1.3,.5,1); }
+    .switch[data-v="to"] i { transform: translateX(100%); }
+    .steps { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
+    .stp { font-size: .83rem; white-space: nowrap; font-weight: 500; color: var(--ink); padding: 6px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--ink); animation: pop .35s cubic-bezier(.3,1.5,.5,1) backwards; }
+    .stp.man { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+    .stp.auto { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .stp + .stp::before { content: '\2192'; margin-right: 8px; color: var(--ink-3); font-weight: 400; }
+    @keyframes pop { from { opacity: 0; transform: scale(.7) translateY(6px); } }
+    .flow-note { margin-top: 14px; font-size: .88rem; color: var(--ink-2); min-height: 1.4em; }
+    .flow-note b { color: var(--accent); }
+
+    /* ---------- tools ---------- */
+    .group + .group { margin-top: 22px; }
+    .group h3 { font-size: .88rem; font-weight: 600; color: var(--accent); margin-bottom: 9px; }
+    .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .tile { display: grid; align-content: space-between; justify-items: start; gap: 12px; min-height: 92px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); transition: border-color .2s, transform .2s, box-shadow .2s; }
+    .tile svg { width: 26px; height: 26px; fill: var(--ink-2); transition: fill .2s; }
+    .tile .mono { height: 26px; display: inline-flex; align-items: center; }
+    .tile span { font-size: .86rem; font-weight: 500; color: var(--ink); line-height: 1.2; }
+    .tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .tile:hover svg, .tile[aria-current="true"] svg { fill: var(--brand); }
+    .tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--paper); }
+    .mono { font-weight: 700; font-size: .95rem; color: var(--ink-2); letter-spacing: -.02em; }
+    .tile:hover .mono, .tile[aria-current="true"] .mono { color: var(--brand); }
+    .logo-big { width: 72px; height: 72px; border: 1px solid var(--line); border-radius: 14px; background: var(--raise); display: grid; place-items: center; margin-bottom: 20px; }
+    .logo-big svg { width: 36px; height: 36px; fill: var(--brand); }
+    .logo-big .mono { font-size: 1.15rem; color: var(--brand); }
+    .kind { font-size: .88rem; color: var(--ink-3); margin-top: 8px; }
+
+    /* ---------- skills ---------- */
+    .sk-group + .sk-group { margin-top: 26px; }
+    .sk-group h3 { font-size: .88rem; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+
+    /* ---------- projects ---------- */
+    #projects { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: clamp(28px, 5vw, 80px); align-content: start; }
+    .projects { max-width: 900px; }
+    .proj { border-top: 1px solid var(--line); }
+    .proj > button { display: flex; width: 100%; align-items: baseline; gap: 24px; padding: 22px 0; }
+    .proj .pn { font-family: var(--display); font-weight: var(--dw); font-size: calc(2rem * var(--dm)); line-height: 1.1; letter-spacing: calc(var(--dt) / 2); color: var(--ink); transition: color .2s; }
+    .proj:hover .pn { color: var(--accent); }
+    .proj .pk { color: var(--ink-3); font-size: .92rem; flex: 1; }
+    .proj .pm { width: 18px; height: 18px; position: relative; align-self: center; flex: none; }
+    .proj .pm::before, .proj .pm::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--accent); transition: transform .25s; }
+    .proj .pm::after { transform: rotate(90deg); }
+    .proj[data-open="true"] .pm::after { transform: rotate(0); }
+    .proj .body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.3,.8,.3,1); }
+    .proj[data-open="true"] .body { grid-template-rows: 1fr; }
+    .proj .body > div { overflow: hidden; }
+    .proj .inner { padding: 0 0 26px; max-width: 66ch; }
+    .proj .stack { margin-top: 14px; font-size: .9rem; color: var(--ink-3); }
+    .proj .links { margin-top: 18px; }
+    .go { display: inline-block; margin-top: 16px; color: var(--accent); font-weight: 600; border-bottom: 1px solid rgba(142,11,29,.3); }
+    .go:hover { border-color: var(--accent); }
+    .more { position: sticky; top: 0; align-self: start; padding: 24px; border: 2px solid var(--ink); border-radius: 16px; display: grid; gap: 14px; color: var(--ink-2); }
+    .more strong { color: var(--accent); font-family: var(--display); font-size: 1.5rem; line-height: 1.1; letter-spacing: -.02em; }
+    .load { display: inline-flex; gap: 6px; }
+    .load i { width: 14px; height: 14px; border-radius: 2px; background: var(--accent); animation: ld 1.2s infinite; }
+    .load i:nth-child(2) { animation-delay: .2s; } .load i:nth-child(3) { animation-delay: .4s; }
+    @keyframes ld { 0%, 60%, 100% { opacity: .2; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
+
+    /* ---------- community ---------- */
+    .comm { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 6vw, 96px); align-content: start; }
+    .comm h3.sec { font-size: .88rem; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+    .orow { display: grid; padding: 15px 0 15px 16px; border-top: 1px solid var(--line); position: relative; gap: 2px; scroll-margin: 24px; }
+    .orow:last-child { border-bottom: 1px solid var(--line); }
+    .orow::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: var(--accent); transform: scaleY(0); transition: transform .2s; }
+    .orow[aria-current="true"]::before, .orow:hover::before { transform: scaleY(1); }
+    .orow[aria-current="true"] { background: linear-gradient(90deg, rgba(142,11,29,.07), transparent 70%); }
+    .orow b { color: var(--ink); font-weight: 600; }
+    .orow .oo { color: var(--accent); font-weight: 500; font-size: .95rem; }
+    .orow .ow { font-size: .85rem; color: var(--ink-3); }
+    .orow p { margin-top: 4px; max-width: 58ch; }
+    .big { font-family: var(--display); font-weight: var(--dw); font-size: calc(clamp(5rem, 11vw, 9rem) * var(--ds)); line-height: .9; color: var(--accent); letter-spacing: var(--dt); }
+    .big-sub { margin-top: 10px; font-size: 1.05rem; color: var(--ink); }
+    .give-note { margin-top: 6px; max-width: 40ch; }
+    .orgs { margin-top: 20px; columns: 2; column-gap: 28px; }
+    .orgs li { break-inside: avoid; padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink-2); transition: color .2s, padding .2s; }
+    .orgs li.lead { color: var(--ink); font-weight: 600; }
+    .orgs li:hover { color: var(--accent); padding-left: 6px; }
+    .hobbies { margin-top: 36px; }
+    .hobbies .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hobbies .pill { padding: 6px 16px; font-size: .95rem; }
+
+    /* ---------- footer ---------- */
+    .bar { display: flex; align-items: center; gap: 24px; padding: 0 clamp(20px, 4vw, 56px); height: 60px; background: var(--ink); border-top: 3px solid var(--accent); color: #fff; font-size: .92rem; }
+    .open { display: inline-flex; align-items: center; gap: 9px; color: #fff; font-weight: 500; }
+    .clock { color: #c9c9cf; font-variant-numeric: tabular-nums; }
+    .open::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 0 4px rgba(255,77,94,.22); }
+    .bar nav { margin-left: auto; display: flex; gap: 22px; flex-wrap: wrap; justify-content: flex-end; }
+    .bar a, .bar button { color: #c9c9cf; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
+    .bar a:hover, .bar button:hover { color: #fff; border-color: #ff4d5e; }
+
+    /* ---------- smaller screens ---------- */
+    @media (max-width: 860px) {
+      #projects { grid-template-columns: 1fr; }
+      .more { position: static; }
+      body { overflow: auto; }
+      .app { display: block; height: auto; min-height: 100%; }
+      .top { flex-wrap: wrap; height: auto; padding-top: 18px; padding-bottom: 0; gap: 0 20px; position: sticky; top: 0; background: var(--paper); z-index: 5; }
+      .tabs { width: 100%; margin-left: -13px; }
+      .tab { padding: 14px 12px; }
+      .view { height: auto; overflow: visible; }
+      .about, .comm { grid-template-columns: 1fr; }
+      .obj { width: calc(33.3% - 10px); }
+      .md, .md.wide { grid-template-columns: 1fr; height: auto; }
+      .md > .list, .md > .detail { overflow: visible; padding-right: 0; }
+      .view.md { overflow: visible; }
+      .detail { padding-top: 12px; border-top: 2px solid var(--accent); }
+      .chips { position: static; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+      .orgs { columns: 1; }
+      .bar { flex-direction: column; align-items: flex-start; height: auto; padding-top: 16px; padding-bottom: 20px; gap: 12px; }
+      .bar nav { margin-left: 0; justify-content: flex-start; }
+      .proj > button { flex-wrap: wrap; gap: 4px 16px; }
+      .proj .pk { flex-basis: 100%; order: 3; }
     }
-
-    #cursor {
-      position: fixed;
-      width: 7px; height: 7px;
-      background: var(--silver);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 9999;
-      transform: translate(-50%, -50%);
-      mix-blend-mode: screen;
-    }
-    #sparkle-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9998; }
-
-    #wc { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    #wc svg { width: 100%; height: 100%; }
-
-    /* Layout: three columns, two EQUAL rows.
-       Col 1: header / vol.  Col 2: bio / projects.  Col 3: single tall card
-       spanning both rows (Current + Past Experience). */
-    #app {
-      position: relative;
-      z-index: 1;
-      height: 100vh;
-      display: grid;
-      grid-template-columns: 280px 1fr 1.4fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 10px;
-      padding: 14px;
-    }
-
-    .card {
-      background: rgba(11,19,32,0.82);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px 22px;
-      backdrop-filter: blur(14px);
-      overflow: hidden;
-      box-shadow: 0 0 0 0.5px rgba(180,200,230,0.06) inset, 0 4px 24px rgba(0,0,0,0.35);
-    }
-
-    /* ── Header (col 1, row 1) ── */
-    #card-header {
-      grid-column: 1;
-      grid-row: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .header-top {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding-right: 6px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(168,180,200,0.15) transparent;
-    }
-    .header-top::-webkit-scrollbar { width: 3px; }
-    .header-top::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
-
-    .name {
-      font-family: var(--font-display);
-      font-size: 1.9rem;
-      font-weight: 500;
-      line-height: 1.05;
-      color: var(--silver-bright);
-      white-space: nowrap;
-      text-shadow: 0 0 40px rgba(180,200,230,0.25);
-    }
-    .uni-line { font-size: 0.74rem; color: var(--silver); letter-spacing: 0.06em; margin-top: 7px; }
-    .tagline { font-family: var(--font-display); font-style: italic; font-size: 0.85rem; color: var(--lilac); margin-top: 4px; }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.66rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--silver);
-      border: 1px solid rgba(168,180,200,0.2);
-      border-radius: 20px;
-      padding: 5px 11px;
-      margin-top: 14px;
-      width: fit-content;
-    }
-    .status-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--lilac); flex-shrink: 0; }
-
-    .skills-mini { margin-top: 18px; }
-
-    .social-row { display: flex; gap: 10px; margin-top: 16px; flex-shrink: 0; }
-    .social-row a {
-      text-decoration: none;
-      color: var(--silver-dim);
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 5px 11px;
-      transition: color 0.2s, border-color 0.2s;
-      cursor: none;
-    }
-    .social-row a:hover { color: var(--white); border-color: rgba(168,180,200,0.3); }
-
-    /* ── Bio (col 2, row 1) ── */
-    #card-bio { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; overflow: hidden; }
-    #card-bio .section-label { flex-shrink: 0; }
-    .bio-scroll {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      overflow-y: auto;
-      padding-right: 6px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(168,180,200,0.15) transparent;
-    }
-    .bio-scroll.is-overflowing { justify-content: flex-start; }
-    .bio-scroll::-webkit-scrollbar { width: 3px; }
-    .bio-scroll::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
-    #card-bio p { color: var(--silver); font-size: 0.94rem; line-height: 1.75; }
-    #card-bio p strong { color: var(--white); font-weight: 400; }
-    #card-bio a { color: var(--blush); text-decoration: none; }
-
-    /* ── Experience (col 3, full height: rows 1-2) ── */
-    #card-exp-full {
-      grid-column: 3;
-      grid-row: 1 / 3;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .section-label {
-      font-size: 0.62rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--silver-dim);
-      margin-bottom: 12px;
-      flex-shrink: 0;
-    }
-
-    .exp-current-block { flex-shrink: 0; }
-
-    .currently-item {
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .currently-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .currently-role { font-size: 0.86rem; color: var(--white); font-weight: 400; }
-    .currently-org { font-size: 0.76rem; color: var(--blush); margin-top: 1px; }
-
-    .capm-badge {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: linear-gradient(135deg, rgba(201,189,232,0.14), rgba(232,196,212,0.07));
-      border: 1px solid rgba(201,189,232,0.35);
-      border-radius: 8px;
-      padding: 11px 13px;
-      margin-top: 16px;
-      box-shadow: 0 0 24px rgba(201,189,232,0.08);
-    }
-    .capm-badge-icon { font-size: 1.35rem; line-height: 1; }
-    .capm-badge-title { font-size: 0.86rem; color: var(--white); font-weight: 400; }
-    .capm-badge-sub { font-size: 0.68rem; color: var(--lilac); margin-top: 1px; }
-
-    .cert-note { font-size: 0.7rem; color: var(--silver-dim); margin-top: 10px; line-height: 1.6; }
-
-    .exp-past-block {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-    }
-
-    .exp-scroll {
-      overflow-y: auto;
-      flex: 1;
-      min-height: 0;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(168,180,200,0.15) transparent;
-      padding-right: 4px;
-    }
-    .exp-scroll::-webkit-scrollbar { width: 3px; }
-    .exp-scroll::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
-
-    .exp-row { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .exp-row:first-child { padding-top: 0; }
-    .exp-row:last-child { border-bottom: none; }
-
-    .exp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
-    .exp-role { font-size: 0.85rem; color: var(--silver-bright); font-weight: 400; line-height: 1.3; }
-    .exp-date { font-size: 0.66rem; color: var(--silver-dim); white-space: nowrap; flex-shrink: 0; }
-    .exp-org { font-size: 0.75rem; color: var(--blush); margin-top: 2px; }
-    .exp-desc { font-size: 0.77rem; color: var(--silver-dim); margin-top: 3px; line-height: 1.5; }
-
-    /* ── Projects (col 2, row 2) ── */
-    #card-projects { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; overflow: hidden; }
-
-    .proj-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding-right: 4px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(168,180,200,0.15) transparent;
-    }
-    .proj-grid::-webkit-scrollbar { width: 3px; }
-    .proj-grid::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
-
-    .proj-item {
-      background: rgba(8,12,18,0.5);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 15px 17px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: border-color 0.2s, background 0.2s;
-      flex-shrink: 0;
-    }
-    .proj-item:hover { border-color: rgba(168,180,200,0.22); background: rgba(20,32,53,0.6); }
-    .proj-item-top { display: flex; justify-content: space-between; align-items: flex-start; }
-    .proj-name { font-size: 0.96rem; font-weight: 400; color: var(--white); }
-    .proj-arrow { font-size: 0.75rem; color: var(--silver-dim); text-decoration: none; cursor: none; transition: color 0.2s; }
-    .proj-arrow:hover { color: var(--silver); }
-    .proj-type-tag { font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--silver-dim); }
-    .proj-desc-text { font-size: 0.82rem; color: var(--silver-dim); line-height: 1.55; }
-
-    /* ── Skill tags (used in header) ── */
-    .skill-group-label {
-      font-size: 0.62rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--silver-dim);
-      margin-bottom: 7px;
-      margin-top: 14px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid var(--border);
-    }
-    .skills-mini .skill-group-label:first-child { margin-top: 0; }
-    .skill-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-    .skill-tag { font-size: 0.68rem; padding: 3px 8px; border: 1px solid rgba(180,200,230,0.18); border-radius: 3px; color: var(--silver); }
-
-    /* ── Volunteering (col 1, row 2) ── */
-    #card-vol { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; overflow: hidden; }
-
-    .vol-count {
-      font-family: var(--font-display);
-      font-size: 1.6rem;
-      color: var(--silver-bright);
-      line-height: 1;
-      margin-bottom: 4px;
-      text-shadow: 0 0 30px rgba(180,200,230,0.3);
-      flex-shrink: 0;
-    }
-    .vol-sub { font-size: 0.78rem; color: var(--silver); margin-bottom: 12px; flex-shrink: 0; }
-    .vol-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-content: flex-start;
-      gap: 7px;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding-right: 4px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(168,180,200,0.15) transparent;
-    }
-    .vol-pills::-webkit-scrollbar { width: 3px; }
-    .vol-pills::-webkit-scrollbar-thumb { background: rgba(168,180,200,0.15); border-radius: 3px; }
-    .vol-pill { font-size: 0.7rem; padding: 4px 10px; border: 1px solid rgba(180,200,230,0.12); border-radius: 20px; color: var(--silver-dim); flex-shrink: 0; }
-    .vol-pill.highlight { color: var(--silver); border-color: rgba(180,200,230,0.25); }
-
-    @media (max-width: 1024px) {
-      html, body { overflow: auto; }
-      #app { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
-      #card-header { grid-column: 1; grid-row: 1; }
-      #card-bio { grid-column: 2; grid-row: 1; }
-      #card-exp-full { grid-column: 1 / 3; grid-row: 2; max-height: 600px; }
-      #card-projects { grid-column: 1 / 3; grid-row: 3; max-height: 500px; }
-      #card-vol { grid-column: 1 / 3; grid-row: 4; max-height: 300px; }
-      body { cursor: auto; }
-      #cursor, #sparkle-canvas { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
 
-<div id="cursor"></div>
-<canvas id="sparkle-canvas"></canvas>
+<div id="flash" aria-hidden="true"></div>
+<div id="dot" aria-hidden="true"></div>
+<canvas id="sparkles" aria-hidden="true"></canvas>
 
-<div id="wc" aria-hidden="true">
-  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="80"/></filter>
-      <filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="100"/></filter>
-    </defs>
-    <ellipse cx="1200" cy="150" rx="400" ry="280" fill="#1e3d6a" opacity="0.45" filter="url(#b1)"/>
-    <ellipse cx="900"  cy="600" rx="320" ry="220" fill="#2a3f60" opacity="0.25" filter="url(#b1)"/>
-    <ellipse cx="160"  cy="500" rx="280" ry="200" fill="#6050a0" opacity="0.1"  filter="url(#b2)"/>
-    <ellipse cx="1350" cy="820" rx="300" ry="200" fill="#904060" opacity="0.1"  filter="url(#b1)"/>
-    <ellipse cx="500"  cy="200" rx="200" ry="140" fill="#3a5888" opacity="0.15" filter="url(#b1)"/>
-  </svg>
-</div>
+<div class="app">
+  <header class="top">
+    <button class="brand" id="brand" type="button" aria-label="Zainab Khan. Click to change the icon." title="Click me">
+      <span class="g on">ZK</span>
+      <span class="g"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20V13M22 20H2"/></svg></span>
+      <span class="g"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>
+      <span class="g"><svg viewBox="0 0 24 24"><circle class="f" cx="5" cy="6" r="2"/><circle class="f" cx="19" cy="12" r="2"/><circle class="f" cx="5" cy="18" r="2"/><path d="M7 6h6a4 4 0 0 1 4 4v0M7 18h6a4 4 0 0 0 4-4v0"/></svg></span>
+    </button>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="about">About</button>
+      <button class="tab" role="tab" data-tab="approach">Approach</button>
+      <button class="tab" role="tab" data-tab="experience">Experience</button>
+      <button class="tab" role="tab" data-tab="tools">Tools</button>
+      <button class="tab" role="tab" data-tab="skills">Skills</button>
+      <button class="tab" role="tab" data-tab="projects">Projects</button>
+      <button class="tab" role="tab" data-tab="community">Community</button>
+      <span id="ink" aria-hidden="true"></span>
+    </nav>
+  </header>
 
-<div id="app">
+  <main class="stage">
 
-  <!-- Header -->
-  <div class="card" id="card-header">
-    <div class="header-top">
-      <div class="name">Zainab Khan</div>
-      <div class="uni-line">University of Toronto</div>
-      <div class="tagline">Project Management, Strategy &amp; Tech</div>
-      <div class="status-pill">Open to Winter Internships</div>
-
-      <div class="skills-mini">
-        <div class="skill-group-label">Core Skills</div>
-        <div class="skill-tags">
-          <span class="skill-tag">Project Management</span>
-          <span class="skill-tag">Business Analysis</span>
-          <span class="skill-tag">Problem Solving</span>
-          <span class="skill-tag">Leadership</span>
-        </div>
-        <div class="skill-group-label">Tools</div>
-        <div class="skill-tags">
-          <span class="skill-tag">Microsoft Excel</span>
-          <span class="skill-tag">Asana</span>
-          <span class="skill-tag">Jira</span>
-          <span class="skill-tag">Salesforce</span>
-          <span class="skill-tag">Python</span>
+    <!-- About -->
+    <section class="view about" id="about" role="tabpanel" hidden>
+      <div>
+        <h1 class="hero" id="hero" aria-label="Zainab Khan">Zainab<br />Khan</h1>
+        <p class="hero-sub">University of Toronto<span>Honours Bachelor of Science, Statistics</span><b>Data, Automation &amp; Project Management</b></p>
+        <div class="bio">
+          <p>I'm a <strong>statistics</strong> student at the <strong>University of Toronto</strong>. I work on <strong>data</strong>, <strong>automation</strong> and <strong>project management</strong> across <strong>research</strong>, <strong>consulting</strong> and <strong>technical operations</strong>. The common thread is working out how something really runs, then making it run better.</p>
+          <p>I'm looking for <strong>summer or fall 2027</strong> internships in <strong>project management</strong>, <strong>business analysis</strong> and <strong>technical operations</strong>, especially roles that mix process work with data and automation.</p>
+          <p>I like <strong>building</strong> productivity apps and workflows, <strong>organizing career events</strong> and communities, and <strong>automating things</strong> for <strong>efficiency and productivity</strong>. I've also logged <strong>2,000+ hours of volunteering</strong>.</p>
         </div>
       </div>
-    </div>
-    <div class="social-row">
-      <a href="mailto:zainabb.khan@mail.utoronto.ca">Email</a>
-      <a href="https://linkedin.com/in/zainabb-khan1" target="_blank">LinkedIn</a>
-      <a href="https://github.com/zainabbk" target="_blank">GitHub</a>
-    </div>
-  </div>
 
-  <!-- Bio -->
-  <div class="card" id="card-bio">
-    <div class="section-label">About</div>
-    <div class="bio-scroll">
-      <p>
-        I'm a student at the <strong>University of Toronto</strong>, spending most of my time at the intersection of data, management, and systems. I've worked across healthcare research, project management, and technical operations - not because I couldn't pick a lane, but because each one draws on the same strengths: organizing complexity, working with people, and finding structure in ambiguity.<br /><br />
-        Right now I'm a <strong>Technical Operations Intern at Dayforce</strong>, while leading Notion's presence on campus at the University of Toronto. I'm looking for <strong>winter internships</strong> in project management, strategy, ops, or anything at the intersection of health and tech. Outside of that: I enjoy photography, share food content at <a href="https://instagram.com/teastheday" target="_blank">@teastheday</a>, and love building and organizing things. I've also logged 2,000+ hours of volunteering - giving back has always been part of who I am.
-      </p>
-    </div>
-  </div>
-
-  <!-- Experience: Current + Past, one full-height box -->
-  <div class="card" id="card-exp-full">
-
-    <div class="exp-current-block">
-      <div class="section-label">Current</div>
-      <div class="currently-item">
-        <span class="currently-role">Technical Operations Intern</span>
-        <span class="currently-org">Dayforce</span>
-      </div>
-      <div class="currently-item">
-        <span class="currently-role">Research Assistant</span>
-        <span class="currently-org">MAPELab, Rotman School of Management - University of Toronto</span>
-      </div>
-      <div class="currently-item">
-        <span class="currently-role">Campus Leader</span>
-        <span class="currently-org">Notion</span>
+      <div class="side">
+        <section>
+          <h3>Right now</h3>
+          <button class="row" data-go="experience:dayforce"><b>Technical Operations Intern</b><span>Dayforce</span></button>
+          <button class="row" data-go="community:notion"><b>Campus Leader</b><span>Notion</span></button>
+        </section>
+        <section>
+          <h3>Starting January 2027</h3>
+          <button class="row" data-go="experience:afterquery"><b>Growth and Operations</b><span>Afterquery, a Y Combinator-backed AI company</span></button>
+        </section>
+        <section>
+          <h3>Certification</h3>
+          <button class="row capm" data-go="skills:pm"><b>CAPM Candidate</b><span>Project Management Institute</span></button>
+        </section>
       </div>
 
-      <div class="capm-badge">
-        <span class="capm-badge-icon">🎓</span>
-        <div>
-          <div class="capm-badge-title">CAPM Candidate</div>
-          <div class="capm-badge-sub">Project Management Institute</div>
+    </section>
+
+    <!-- Approach -->
+    <section class="view md" id="approach" role="tabpanel" hidden>
+      <div class="list">
+        <p style="margin-bottom:14px;max-width:34ch">Four steps run through most of what I've done. Pick one to see the proof.</p>
+        <div id="ap-list"></div>
+      </div>
+      <div class="detail" id="ap-detail" aria-live="polite"></div>
+    </section>
+
+    <!-- Experience -->
+    <section class="view md" id="experience" role="tabpanel" hidden>
+      <div class="list">
+        <div class="chips" id="exp-filters" role="group" aria-label="Filter roles"></div>
+        <div id="exp-list"></div>
+      </div>
+      <div class="detail" id="exp-detail" aria-live="polite"></div>
+    </section>
+
+    <!-- Tools -->
+    <section class="view md wide" id="tools" role="tabpanel" hidden>
+      <div class="list" id="tool-list"></div>
+      <div class="detail" id="tool-detail" aria-live="polite"></div>
+    </section>
+
+    <!-- Skills -->
+    <section class="view md" id="skills" role="tabpanel" hidden>
+      <div class="list" id="skill-list"></div>
+      <div class="detail" id="skill-detail" aria-live="polite"></div>
+    </section>
+
+    <!-- Projects -->
+    <section class="view" id="projects" role="tabpanel" hidden>
+      <div class="projects" id="proj-list"></div>
+      <aside class="more" id="more"><span class="load" aria-hidden="true"><i></i><i></i><i></i></span><strong>More projects are on the way</strong><span>This section is still growing, with new builds and hackathon work added as they ship.</span></aside>
+    </section>
+
+    <!-- Community -->
+    <section class="view comm" id="community" role="tabpanel" hidden>
+      <div>
+        <h3 class="sec">Leadership and organizations</h3>
+        <div id="org-list"></div>
+      </div>
+      <div>
+        <div class="big">2,000+</div>
+        <p class="big-sub">hours of volunteering</p>
+        <p class="give-note">Across STEM education, youth programs and community organizations.</p>
+        <ul class="orgs">
+          <li class="lead">STEM Fellowship</li><li class="lead">Mount Sinai NICU</li><li class="lead">Youth STEM 2030</li><li class="lead">hEr VOLUTION</li><li class="lead">Free The Children</li>
+          <li>Simply Neuroscience</li><li>WAVE Learning Festival</li><li>Abu Huraira Centre</li><li>Al Huda</li><li>Providence Healthcare</li><li>Michael Garron Hospital</li><li>Neurochain Initiative</li>
+        </ul>
+        <div class="hobbies">
+          <h3 class="sec">Outside of work</h3>
+          <div class="shelf" id="shelf" aria-label="Things I like">
+          <button class="obj cam" type="button" aria-label="Photography"><svg viewBox="0 0 64 64"><path d="M9 22h46a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V25a3 3 0 0 1 3-3zM22 22l4-7h12l4 7"/><circle cx="32" cy="37" r="10"/><g class="iris"><circle class="r" cx="32" cy="37" r="5.5"/><path class="r" d="M32 31.5v11M26.5 37h11"/></g><circle class="rf" cx="49" cy="28" r="1.8"/></svg><small>Photography</small></button>
+          <a class="obj cup" href="https://instagram.com/teastheday" target="_blank" rel="noopener" aria-label="Cooking content, @teastheday on Instagram"><svg viewBox="0 0 64 64"><g class="steam"><path class="r" d="M24 22c-4-4 3-6-1-11"/><path class="r" d="M32 22c-4-4 3-6-1-11"/><path class="r" d="M40 22c-4-4 3-6-1-11"/></g><path d="M12 28h36v8a16 16 0 0 1-16 16h-4A16 16 0 0 1 12 36z"/><path d="M48 31h3a6 6 0 0 1 0 12h-5"/><path d="M8 58h44"/></svg><small>Cooking, @teastheday</small></a>
+          <button class="obj mtn" type="button" aria-label="Hiking"><svg viewBox="0 0 64 64"><circle class="sun" cx="50" cy="20" r="5"/><path d="M4 54L24 22l9 14 7-9 20 27z"/><path class="r" d="M24 22l-5 8 5-2 4 4 3-5z"/><g class="flag"><path class="r" d="M24 22v-9"/><path class="rf" d="M24 13l8 2.5-8 2.5z"/></g></svg><small>Hiking</small></button>
+          <button class="obj bok" type="button" aria-label="Reading"><svg viewBox="0 0 64 64"><path d="M32 18c-6-4-14-5-24-4v34c10-1 18 0 24 4z"/><g class="page"><path d="M32 18c6-4 14-5 24-4v34c-10-1-18 0-24 4z"/><path class="r" d="M38 26c5-2 9-2 13-1M38 33c5-2 9-2 13-1M38 40c5-2 9-2 13-1"/></g><path class="r" d="M14 25c4-1 8 0 12 2M14 32c4-1 8 0 12 2"/></svg><small>Reading</small></button>
+          <button class="obj pad" type="button" aria-label="Video games"><svg viewBox="0 0 64 64"><rect x="5" y="20" width="54" height="28" rx="14"/><g class="dpad"><path class="r" d="M20 29v12M14 35h12"/></g><circle class="b" cx="43" cy="38" r="3.2" fill="var(--ink)" stroke="none"/><circle class="b" cx="50" cy="32" r="3.2" fill="var(--ink)" stroke="none"/><path d="M26 30h12" opacity=".0"/></svg><small id="padlabel">Video games</small></button>
+      </div>
         </div>
       </div>
-      <div class="cert-note">Also certified: Google Project Management · Bloomberg Market Concepts · Google Cloud (GCP)</div>
-    </div>
+    </section>
+  </main>
 
-    <div class="exp-past-block">
-      <div class="section-label">Past Experience</div>
-      <div class="exp-scroll">
-
-        <div class="exp-row">
-          <div class="exp-top">
-            <span class="exp-role">Fellow</span>
-            <span class="exp-date">Jul 2026 - Present</span>
-          </div>
-          <span class="exp-org">Intern Insider</span>
-          <span class="exp-desc">Selected fellow contributing to a community helping students navigate internships and early careers.</span>
-        </div>
-
-        <div class="exp-row">
-          <div class="exp-top">
-            <span class="exp-role">Case Manager Intern</span>
-            <span class="exp-date">Jun - Aug 2026</span>
-          </div>
-          <span class="exp-org">Sentrex Health Solutions</span>
-          <span class="exp-desc">Managed patient cases across specialty pharmacy workflows using Salesforce and PM methodologies.</span>
-        </div>
-
-        <div class="exp-row">
-          <div class="exp-top">
-            <span class="exp-role">Business and Financial Analyst</span>
-            <span class="exp-date">Jan - Apr 2026</span>
-          </div>
-          <span class="exp-org">Your Downtown Doula (via Riipen)</span>
-          <span class="exp-desc">Evaluated healthcare market expansion feasibility; financial modelling, competitor analysis, workflow systems in Jira and Asana.</span>
-        </div>
-
-        <div class="exp-row">
-          <div class="exp-top">
-            <span class="exp-role">Research Assistant</span>
-            <span class="exp-date">Oct 2025 - Mar 2026</span>
-          </div>
-          <span class="exp-org">Munk School of Global Affairs - University of Toronto</span>
-          <span class="exp-desc">On-call research support; streamlined datasets and processes in Excel and Python for global affairs faculty.</span>
-        </div>
-
-        <div class="exp-row">
-          <div class="exp-top">
-            <span class="exp-role">Peer Career Facilitator</span>
-            <span class="exp-date">Sep 2025 - Mar 2026</span>
-          </div>
-          <span class="exp-org">Career Exploration and Education, University of Toronto</span>
-          <span class="exp-desc">Coordinated programming for 200+ students; facilitated Stripe, Google info sessions; 1-on-1 resume advising.</span>
-        </div>
-
-        <div class="exp-row">
-          <div class="exp-top">
-            <span class="exp-role">Research Assistant</span>
-            <span class="exp-date">Jul - Dec 2025</span>
-          </div>
-          <span class="exp-org">UHN / St. Michael's Hospital</span>
-          <span class="exp-desc">Nutritional sciences research on plant-based diets using SQL and Python under GCP protocols.</span>
-        </div>
-
-        <div class="exp-row">
-          <div class="exp-top">
-            <span class="exp-role">Summer Consulting Intern</span>
-            <span class="exp-date">May - Aug 2024</span>
-          </div>
-          <span class="exp-org">Prollenium Medical Technologies</span>
-          <span class="exp-desc">Root cause analysis on R&amp;D workflow issue (~$2K loss); risk assessments and revised operating procedures.</span>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- Projects -->
-  <div class="card" id="card-projects">
-    <div class="section-label">Projects</div>
-    <div class="proj-grid">
-
-      <div class="proj-item">
-        <div class="proj-item-top">
-          <span class="proj-name">Strika</span>
-          <a href="https://github.com/zainabbk/strika" target="_blank" class="proj-arrow">↗</a>
-        </div>
-        <span class="proj-type-tag">Mobile App - React Native / Expo / Supabase</span>
-        <span class="proj-desc-text">A FIFA social app for football fans to connect, track games, and build community.</span>
-      </div>
-
-      <div class="proj-item">
-        <div class="proj-item-top">
-          <span class="proj-name">Voiceprint AI</span>
-          <a href="https://github.com/voiceprint-ai/voiceprint-ai" target="_blank" class="proj-arrow">↗</a>
-        </div>
-        <span class="proj-type-tag">AI / Full Stack - IBM Watsonx Hackathon</span>
-        <span class="proj-desc-text">Builds a personal voice profile from your writing, then scores new drafts for consistency. Next.js, Firebase, IBM Granite.</span>
-      </div>
-
-      <div class="proj-item">
-        <div class="proj-item-top">
-          <span class="proj-name">Splice Site Quantification</span>
-          <a href="https://devpost.com/software/splice-site-strength-quantification" target="_blank" class="proj-arrow">↗</a>
-        </div>
-        <span class="proj-type-tag">Computational Biology - TBH Bioinformatics</span>
-        <span class="proj-desc-text">Cross-species framework to quantify splice site strength and uncover evolutionary patterns in vertebrate splicing.</span>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- Volunteering -->
-  <div class="card" id="card-vol">
-    <div class="section-label">Giving Back</div>
-    <div class="vol-count">2,000+</div>
-    <div class="vol-sub">hours of community work</div>
-    <div class="vol-pills">
-      <span class="vol-pill highlight">STEM Fellowship</span>
-      <span class="vol-pill highlight">Mount Sinai NICU</span>
-      <span class="vol-pill highlight">Youth STEM 2030</span>
-      <span class="vol-pill highlight">hEr VOLUTION</span>
-      <span class="vol-pill highlight">Free The Children</span>
-      <span class="vol-pill">Simply Neuroscience</span>
-      <span class="vol-pill">WAVE Learning Festival</span>
-      <span class="vol-pill">Abu Huraira Centre</span>
-      <span class="vol-pill">Al Huda</span>
-      <span class="vol-pill">Providence Healthcare</span>
-      <span class="vol-pill">Michael Garron Hospital</span>
-      <span class="vol-pill">Neurochain Initiative</span>
-    </div>
-  </div>
-
+  <footer class="bar">
+    <span class="open">Open to summer and fall 2027 internships</span>
+    <span class="clock" id="clock" aria-label="Current time in Toronto"></span>
+    <nav aria-label="Contact">
+      <button id="copy" type="button" title="Copy email address">zainabb.khan@mail.utoronto.ca</button>
+      <a href="https://linkedin.com/in/zainabb-khan1" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/zainabbk" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </footer>
 </div>
 
 <script>
-  const cursor = document.getElementById('cursor');
-  const canvas = document.getElementById('sparkle-canvas');
-  const ctx = canvas.getContext('2d');
+  const ICONS = {"jira":{"path":"M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z","hex":"0052CC"},"confluence":{"path":"M.87 18.257c-.248.382-.53.875-.763 1.245a.764.764 0 0 0 .255 1.04l4.965 3.054a.764.764 0 0 0 1.058-.26c.199-.332.454-.763.733-1.221 1.967-3.247 3.945-2.853 7.508-1.146l4.957 2.337a.764.764 0 0 0 1.028-.382l2.364-5.346a.764.764 0 0 0-.382-1 599.851 599.851 0 0 1-4.965-2.361C10.911 10.97 5.224 11.185.87 18.257zM23.131 5.743c.249-.405.531-.875.764-1.25a.764.764 0 0 0-.256-1.034L18.675.404a.764.764 0 0 0-1.058.26c-.195.335-.451.763-.734 1.225-1.966 3.246-3.945 2.85-7.508 1.146L4.437.694a.764.764 0 0 0-1.027.382L1.046 6.422a.764.764 0 0 0 .382 1c1.039.49 3.105 1.467 4.965 2.361 6.698 3.246 12.392 3.029 16.738-4.04z","hex":"172B4D"},"asana":{"path":"M18.78 12.653c-2.882 0-5.22 2.336-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.34 5.22-5.22-2.336-5.22-5.22-5.22zm-13.56 0c-2.88 0-5.22 2.337-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.338 5.22-5.22-2.336-5.22-5.22-5.22zm12-6.525c0 2.883-2.337 5.22-5.22 5.22-2.882 0-5.22-2.337-5.22-5.22 0-2.88 2.338-5.22 5.22-5.22 2.883 0 5.22 2.34 5.22 5.22z","hex":"F06A6A"},"notion":{"path":"M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z","hex":"000000"},"salesforce":{"path":"M10.006 5.415a4.195 4.195 0 013.045-1.306c1.56 0 2.954.9 3.69 2.205.63-.3 1.35-.45 2.1-.45 2.85 0 5.159 2.34 5.159 5.22s-2.31 5.22-5.176 5.22c-.345 0-.69-.044-1.02-.104a3.75 3.75 0 01-3.3 1.95c-.6 0-1.155-.15-1.65-.375A4.314 4.314 0 018.88 20.4a4.302 4.302 0 01-4.05-2.82c-.27.062-.54.076-.825.076-2.204 0-4.005-1.8-4.005-4.05 0-1.5.811-2.805 2.01-3.51-.255-.57-.39-1.2-.39-1.846 0-2.58 2.1-4.65 4.65-4.65 1.53 0 2.85.705 3.72 1.8","hex":"00A1E0"},"python":{"path":"M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z","hex":"3776AB"},"r":{"path":"M12 2.746c-6.627 0-12 3.599-12 8.037 0 3.897 4.144 7.144 9.64 7.88V16.26c-2.924-.915-4.925-2.755-4.925-4.877 0-3.035 4.084-5.494 9.12-5.494 5.038 0 8.757 1.683 8.757 5.494 0 1.976-.999 3.379-2.662 4.272.09.066.174.128.258.216.169.149.25.363.372.544 2.128-1.45 3.44-3.437 3.44-5.631 0-4.44-5.373-8.038-12-8.038zm-2.111 4.99v13.516l4.093-.002-.002-5.291h1.1c.225 0 .321.066.549.25.272.22.715.982.715.982l2.164 4.063 4.627-.002-2.864-4.826s-.086-.193-.265-.383a2.22 2.22 0 00-.582-.416c-.422-.214-1.149-.434-1.149-.434s3.578-.264 3.578-3.826c0-3.562-3.744-3.63-3.744-3.63zm4.127 2.93l2.478.002s1.149-.062 1.149 1.127c0 1.165-1.149 1.17-1.149 1.17h-2.478zm1.754 6.119c-.494.049-1.012.079-1.54.088v1.807a16.622 16.622 0 002.37-.473l-.471-.891s-.108-.183-.248-.394c-.039-.054-.08-.098-.111-.137z","hex":"276DC3"},"postgresql":{"path":"M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z","hex":"4169E1"},"googlecloud":{"path":"M12.19 2.38a9.344 9.344 0 0 0-9.234 6.893c.053-.02-.055.013 0 0-3.875 2.551-3.922 8.11-.247 10.941l.006-.007-.007.03a6.717 6.717 0 0 0 4.077 1.356h5.173l.03.03h5.192c6.687.053 9.376-8.605 3.835-12.35a9.365 9.365 0 0 0-2.821-4.552l-.043.043.006-.05A9.344 9.344 0 0 0 12.19 2.38zm-.358 4.146c1.244-.04 2.518.368 3.486 1.15a5.186 5.186 0 0 1 1.862 4.078v.518c3.53-.07 3.53 5.262 0 5.193h-5.193l-.008.009v-.04H6.785a2.59 2.59 0 0 1-1.067-.23h.001a2.597 2.597 0 1 1 3.437-3.437l3.013-3.012A6.747 6.747 0 0 0 8.11 8.24c.018-.01.04-.026.054-.023a5.186 5.186 0 0 1 3.67-1.69z","hex":"4285F4"},"supabase":{"path":"M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z","hex":"3FCF8E"},"html5":{"path":"M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z","hex":"E34F26"},"css3":{"path":"M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.855L12 19.288l5.373-1.53L18.59 4.414z","hex":"1572B6"},"github":{"path":"M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12","hex":"181717"},"linkedin":{"path":"M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z","hex":"0A66C2"},"instagram":{"path":"M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077","hex":"FF0069"},"react":{"path":"M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z","hex":"61DAFB"},"nextdotjs":{"path":"M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z","hex":"000000"},"firebase":{"path":"M19.455 8.369c-.538-.748-1.778-2.285-3.681-4.569-.826-.991-1.535-1.832-1.884-2.245a146 146 0 0 0-.488-.576l-.207-.245-.113-.133-.022-.032-.01-.005L12.57 0l-.609.488c-1.555 1.246-2.828 2.851-3.681 4.64-.523 1.064-.864 2.105-1.043 3.176-.047.241-.088.489-.121.738-.209-.017-.421-.028-.632-.033-.018-.001-.035-.002-.059-.003a7.46 7.46 0 0 0-2.28.274l-.317.089-.163.286c-.765 1.342-1.198 2.869-1.252 4.416-.07 2.01.477 3.954 1.583 5.625 1.082 1.633 2.61 2.882 4.42 3.611l.236.095.071.025.003-.001a9.59 9.59 0 0 0 2.941.568q.171.006.342.006c1.273 0 2.513-.249 3.69-.742l.008.004.313-.145a9.63 9.63 0 0 0 3.927-3.335c1.01-1.49 1.577-3.234 1.641-5.042.075-2.161-.643-4.304-2.133-6.371m-7.083 6.695c.328 1.244.264 2.44-.191 3.558-1.135-1.12-1.967-2.352-2.475-3.665-.543-1.404-.87-2.74-.974-3.975.48.157.922.366 1.315.622 1.132.737 1.914 1.902 2.325 3.461zm.207 6.022c.482.368.99.712 1.513 1.028-.771.21-1.565.302-2.369.273a8 8 0 0 1-.373-.022c.458-.394.869-.823 1.228-1.279zm1.347-6.431c-.516-1.957-1.527-3.437-3.002-4.398-.647-.421-1.385-.741-2.194-.95.011-.134.026-.268.043-.4.014-.113.03-.216.046-.313.133-.689.332-1.37.589-2.025.099-.25.206-.499.321-.74l.004-.008c.177-.358.376-.719.61-1.105l.092-.152-.003-.001c.544-.851 1.197-1.627 1.942-2.311l.288.341c.672.796 1.304 1.548 1.878 2.237 1.291 1.549 2.966 3.583 3.612 4.48 1.277 1.771 1.893 3.579 1.83 5.375-.049 1.395-.461 2.755-1.195 3.933-.694 1.116-1.661 2.05-2.8 2.708-.636-.318-1.559-.839-2.539-1.599.79-1.575.952-3.28.479-5.072zm-2.575 5.397c-.725.939-1.587 1.55-2.09 1.856-.081-.029-.163-.06-.243-.093l-.065-.026c-1.49-.616-2.747-1.656-3.635-3.01-.907-1.384-1.356-2.993-1.298-4.653.041-1.19.338-2.327.882-3.379.316-.07.638-.114.96-.131l.084-.002c.162-.003.324-.003.478 0 .227.011.454.035.677.07.073 1.513.445 3.145 1.105 4.852.637 1.644 1.694 3.162 3.144 4.515z","hex":"DD2C00"},"expo":{"path":"M0 20.084c.043.53.23 1.063.718 1.778.58.849 1.576 1.315 2.303.567.49-.505 5.794-9.776 8.35-13.29a.761.761 0 011.248 0c2.556 3.514 7.86 12.785 8.35 13.29.727.748 1.723.282 2.303-.567.57-.835.728-1.42.728-2.046 0-.426-8.26-15.798-9.092-17.078-.8-1.23-1.044-1.498-2.397-1.542h-1.032c-1.353.044-1.597.311-2.398 1.542C8.267 3.991.33 18.758 0 19.77Z","hex":"000020"},"powerbi":{"path":"M10 12a1 1 0 0 1 1 1v11H4a1 1 0 0 1-1-1V13a1 1 0 0 1 1-1h6Zm-2-.5V7a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17h-4.5V13a1.5 1.5 0 0 0-1.5-1.5H8Zm5-6V1a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v22a1 1 0 0 1-1 1h-3.5V7A1.5 1.5 0 0 0 15 5.5h-2Z","hex":"F2C811"},"microsoftexcel":{"path":"M23 1.5q.41 0 .7.3.3.29.3.7v19q0 .41-.3.7-.29.3-.7.3H7q-.41 0-.7-.3-.3-.29-.3-.7V18H1q-.41 0-.7-.3-.3-.29-.3-.7V7q0-.41.3-.7Q.58 6 1 6h5V2.5q0-.41.3-.7.29-.3.7-.3zM6 13.28l1.42 2.66h2.14l-2.38-3.87 2.34-3.8H7.46l-1.3 2.4-.05.08-.04.09-.64-1.28-.66-1.29H2.59l2.27 3.82-2.48 3.85h2.16zM14.25 21v-3H7.5v3zm0-4.5v-3.75H12v3.75zm0-5.25V7.5H12v3.75zm0-5.25V3H7.5v3zm8.25 15v-3h-6.75v3zm0-4.5v-3.75h-6.75v3.75zm0-5.25V7.5h-6.75v3.75zm0-5.25V3h-6.75v3Z","hex":"217346"},"ibm":{"path":"M23.544 15.993c.038 0 .06-.017.06-.053v-.036c0-.035-.022-.052-.06-.052h-.09v.14zm-.09.262h-.121v-.498h.225c.112 0 .169.066.169.157 0 .079-.036.129-.09.15l.111.19h-.133l-.092-.17h-.07zm.434-.222v-.062c0-.2-.157-.357-.363-.357a.355.355 0 00-.363.357v.062c0 .2.156.358.363.358a.355.355 0 00.363-.358zm-.838-.03c0-.28.212-.492.475-.492.264 0 .475.213.475.491 0 .279-.211.491-.475.491a.477.477 0 01-.475-.49zM16.21 8.13l-.216-.624h-3.56v.624zm.413 1.19l-.216-.623h-3.973v.624zm2.65 7.147h3.107v-.624h-3.108zm0-1.192h3.107v-.623h-3.108zm0-1.19h1.864v-.624h-1.865zm0-1.191h1.864v-.624h-1.865zm0-1.191h1.864v-.624h-3.555l-.175.504-.175-.504h-3.555v.624h1.865v-.574l.2.574h3.33l.2-.574zm1.864-1.815h-3.142l-.217.624h3.359zm-7.46 3.006h1.865v-.624h-1.865zm0 1.19h1.865v-.623h-1.865zm-1.243 1.191h3.108v-.623h-3.108zm0 1.192h3.108v-.624h-3.108zm6.386-8.961l-.216.624h3.776v-.624zm-.629 1.815h4.19v-.624h-3.974zm-4.514 1.19h3.359l-.216-.623h-3.143zm2.482 2.383h2.496l.218-.624h-2.932zm.417 1.19h1.662l.218-.623h-2.098zm.416 1.191h.83l.218-.623h-1.266zm.414 1.192l.217-.624h-.432zm-12.433-.006l4.578.006c.622 0 1.18-.237 1.602-.624h-6.18zm4.86-3v.624h2.092c0-.216-.03-.425-.083-.624zm-3.616.624h1.865v-.624H6.217zm3.617-3.573h2.008c.053-.199.083-.408.083-.624H9.834zm-3.617 0h1.865v-.624H6.217zM9.55 7.507H4.973v.624h6.18a2.36 2.36 0 00-1.602-.624zm2.056 1.191H4.973v.624h6.884a2.382 2.382 0 00-.25-.624zm-5.39 2.382v.624h4.87c.207-.176.382-.387.519-.624zm4.87 1.191h-4.87v.624h5.389a2.39 2.39 0 00-.519-.624zm-6.114 3.006h6.634c.11-.193.196-.402.25-.624H4.973zM0 8.13h4.352v-.624H0zm0 1.191h4.352v-.624H0zm1.243 1.191h1.865v-.624H1.243zm0 1.191h1.865v-.624H1.243zm0 1.19h1.865v-.623H1.243zm0 1.192h1.865v-.624H1.243zM0 15.276h4.352v-.623H0zm0 1.192h4.352v-.624H0Z","hex":"052FAD"},"tableau":{"hex":"E97627","path":"M11.654.174V2.377H9.682v.58h1.972V5.16h.696V2.957h1.97v-.58h-1.97V.174h-.348zm6.03 2.262l-.002 1.623v1.623h-2.957v.927h2.957v3.188H18.725l.011-1.582.02-1.576 1.465-.02 1.46-.01v-.927H18.728V2.436h-.522zm-12.407.06V5.686H2.291v.925H5.277V9.801h.985V6.61h3.013v-.925H6.262V2.496H5.77zm6.086 5.27v3.593H8.06v1.188h3.304v3.596h1.28v-3.596H15.953v-1.188H12.643V7.766h-.637zm9.721 1.55v2.221h-2.012v.811h2.012v2.261h.887v-2.261H24v-.811h-2.029V9.317h-.422zm-19.111.131V11.621H0v.621H1.973v2.194H2.64v-2.194h2v-.62H2.609V9.446h-.318zm15.709 4.516v3.254h-3.016v.927h3.016v3.217h1.072v-3.216H21.74v-.928H18.754v-3.254h-.533zm-12.463.008v3.246H2.262v.928h2.957v3.189H6.32v-3.189h2.955v-.928H6.32V13.97h-.55zm6.316 4.578l.002 1.103v1.1H9.566v.812h1.971v2.262h.928l.012-1.119.017-1.143H14.463v-.812h-2V18.549h-.465z"},"microsoftpowerpoint":{"hex":"B7472A","path":"M13.5 1.5q1.453 0 2.795.375 1.342.375 2.508 1.06 1.166.686 2.12 1.641.956.955 1.641 2.121.686 1.166 1.061 2.508Q24 10.547 24 12q0 1.453-.375 2.795-.375 1.342-1.06 2.508-.686 1.166-1.641 2.12-.955.956-2.121 1.641-1.166.686-2.508 1.061-1.342.375-2.795.375-1.29 0-2.52-.305-1.23-.304-2.337-.884-1.108-.58-2.063-1.418-.955-.838-1.693-1.893H.997q-.411 0-.704-.293T0 17.004V6.996q0-.41.293-.703T.996 6h3.89q.739-1.055 1.694-1.893.955-.837 2.063-1.418 1.107-.58 2.337-.884Q12.21 1.5 13.5 1.5zm.75 1.535v8.215h8.215q-.14-1.64-.826-3.076-.686-1.436-1.782-2.531-1.095-1.096-2.537-1.782-1.441-.685-3.07-.826zm-5.262 7.57q0-.68-.228-1.166-.229-.486-.627-.79-.399-.305-.938-.446-.539-.14-1.172-.14H2.848v7.863h1.84v-2.742H5.93q.574 0 1.119-.17t.978-.493q.434-.322.698-.802.263-.48.263-1.114zM13.5 21q1.172 0 2.262-.287t2.056-.82q.967-.534 1.776-1.278.808-.744 1.418-1.664.61-.92.984-1.986.375-1.067.469-2.227h-9.703V3.035q-1.735.14-3.27.908T6.797 6h4.207q.41 0 .703.293t.293.703v10.008q0 .41-.293.703t-.703.293H6.797q.644.715 1.412 1.271.768.557 1.623.944.855.387 1.781.586Q12.54 21 13.5 21zM5.812 9.598q.575 0 .915.228.34.229.34.838 0 .27-.124.44-.123.17-.31.275-.188.105-.422.146-.234.041-.445.041H4.687V9.598Z"},"microsoftteams":{"hex":"6264A7","path":"M20.625 8.127q-.55 0-1.025-.205-.475-.205-.832-.563-.358-.357-.563-.832Q18 6.053 18 5.502q0-.54.205-1.02t.563-.837q.357-.358.832-.563.474-.205 1.025-.205.54 0 1.02.205t.837.563q.358.357.563.837.205.48.205 1.02 0 .55-.205 1.025-.205.475-.563.832-.357.358-.837.563-.48.205-1.02.205zm0-3.75q-.469 0-.797.328-.328.328-.328.797 0 .469.328.797.328.328.797.328.469 0 .797-.328.328-.328.328-.797 0-.469-.328-.797-.328-.328-.797-.328zM24 10.002v5.578q0 .774-.293 1.46-.293.685-.803 1.194-.51.51-1.195.803-.686.293-1.459.293-.445 0-.908-.105-.463-.106-.85-.329-.293.95-.855 1.729-.563.78-1.319 1.336-.756.557-1.67.861-.914.305-1.898.305-1.148 0-2.162-.398-1.014-.399-1.805-1.102-.79-.703-1.312-1.664t-.674-2.086h-5.8q-.411 0-.704-.293T0 16.881V6.873q0-.41.293-.703t.703-.293h8.59q-.34-.715-.34-1.5 0-.727.275-1.365.276-.639.75-1.114.475-.474 1.114-.75.638-.275 1.365-.275t1.365.275q.639.276 1.114.75.474.475.75 1.114.275.638.275 1.365t-.275 1.365q-.276.639-.75 1.113-.475.475-1.114.75-.638.276-1.365.276-.188 0-.375-.024-.188-.023-.375-.058v1.078h10.875q.469 0 .797.328.328.328.328.797zM12.75 2.373q-.41 0-.78.158-.368.158-.638.434-.27.275-.428.639-.158.363-.158.773 0 .41.158.78.159.368.428.638.27.27.639.428.369.158.779.158.41 0 .773-.158.364-.159.64-.428.274-.27.433-.639.158-.369.158-.779 0-.41-.158-.773-.159-.364-.434-.64-.275-.275-.639-.433-.363-.158-.773-.158zM6.937 9.814h2.25V7.94H2.814v1.875h2.25v6h1.875zm10.313 7.313v-6.75H12v6.504q0 .41-.293.703t-.703.293H8.309q.152.809.556 1.5.405.691.985 1.19.58.497 1.318.779.738.281 1.582.281.926 0 1.746-.352.82-.351 1.436-.966.615-.616.966-1.43.352-.815.352-1.752zm5.25-1.547v-5.203h-3.75v6.855q.305.305.691.452.387.146.809.146.469 0 .879-.176.41-.175.715-.48.304-.305.48-.715t.176-.879Z"},"microsoftoutlook":{"hex":"0078D4","path":"M7.88 12.04q0 .45-.11.87-.1.41-.33.74-.22.33-.58.52-.37.2-.87.2t-.85-.2q-.35-.21-.57-.55-.22-.33-.33-.75-.1-.42-.1-.86t.1-.87q.1-.43.34-.76.22-.34.59-.54.36-.2.87-.2t.86.2q.35.21.57.55.22.34.31.77.1.43.1.88zM24 12v9.38q0 .46-.33.8-.33.32-.8.32H7.13q-.46 0-.8-.33-.32-.33-.32-.8V18H1q-.41 0-.7-.3-.3-.29-.3-.7V7q0-.41.3-.7Q.58 6 1 6h6.5V2.55q0-.44.3-.75.3-.3.75-.3h12.9q.44 0 .75.3.3.3.3.75V10.85l1.24.72h.01q.1.07.18.18.07.12.07.25zm-6-8.25v3h3v-3zm0 4.5v3h3v-3zm0 4.5v1.83l3.05-1.83zm-5.25-9v3h3.75v-3zm0 4.5v3h3.75v-3zm0 4.5v2.03l2.41 1.5 1.34-.8v-2.73zM9 3.75V6h2l.13.01.12.04v-2.3zM5.98 15.98q.9 0 1.6-.3.7-.32 1.19-.86.48-.55.73-1.28.25-.74.25-1.61 0-.83-.25-1.55-.24-.71-.71-1.24t-1.15-.83q-.68-.3-1.55-.3-.92 0-1.64.3-.71.3-1.2.85-.5.54-.75 1.3-.25.74-.25 1.63 0 .85.26 1.56.26.72.74 1.23.48.52 1.17.81.69.3 1.56.3zM7.5 21h12.39L12 16.08V17q0 .41-.3.7-.29.3-.7.3H7.5zm15-.13v-7.24l-5.9 3.54Z"},"microsoftsharepoint":{"hex":"0078D4","path":"M24 13.5q0 1.242-.475 2.332-.474 1.09-1.289 1.904-.814.815-1.904 1.29-1.09.474-2.332.474-.762 0-1.523-.2-.106.997-.557 1.858-.451.862-1.154 1.494-.704.633-1.606.99-.902.358-1.91.358-1.09 0-2.045-.416-.955-.416-1.664-1.125-.709-.709-1.125-1.664Q6 19.84 6 18.75q0-.188.018-.375.017-.188.04-.375H.997q-.41 0-.703-.293T0 17.004V6.996q0-.41.293-.703T.996 6h3.54q.14-1.277.726-2.373.586-1.096 1.488-1.904Q7.652.914 8.807.457 9.96 0 11.25 0q1.395 0 2.625.533T16.02 1.98q.914.915 1.447 2.145T18 6.75q0 .188-.012.375-.011.188-.035.375 1.242 0 2.344.469 1.101.468 1.928 1.277.826.809 1.3 1.904Q24 12.246 24 13.5zm-12.75-12q-.973 0-1.857.34-.885.34-1.577.943-.691.604-1.154 1.43Q6.2 5.039 6.06 6h4.945q.41 0 .703.293t.293.703v4.945l.21-.035q.212-.75.61-1.424.399-.673.944-1.218.545-.545 1.213-.944.668-.398 1.43-.61.093-.503.093-.96 0-1.09-.416-2.045-.416-.955-1.125-1.664-.709-.709-1.664-1.125Q12.34 1.5 11.25 1.5zM6.117 15.902q.54 0 1.06-.111.522-.111.932-.37.41-.257.662-.679.252-.422.252-1.055 0-.632-.263-1.054-.264-.422-.662-.703-.399-.282-.856-.463l-.855-.34q-.399-.158-.662-.334-.264-.176-.264-.445 0-.2.14-.323.141-.123.335-.193.193-.07.404-.094.21-.023.351-.023.598 0 1.055.152.457.153.95.457V8.543q-.282-.082-.522-.14-.24-.06-.475-.1-.234-.041-.486-.059-.252-.017-.557-.017-.515 0-1.054.117-.54.117-.979.375-.44.258-.715.68-.275.421-.275 1.03 0 .598.263.997.264.398.663.68.398.28.855.474l.856.363q.398.17.662.358.263.187.263.457 0 .222-.123.351-.123.13-.31.2-.188.07-.393.087-.205.018-.369.018-.703 0-1.248-.234-.545-.235-1.107-.621v1.875q1.195.468 2.472.468zM11.25 22.5q.773 0 1.453-.293t1.19-.803q.51-.51.808-1.195.299-.686.299-1.459 0-.668-.223-1.277-.222-.61-.62-1.096-.4-.486-.95-.826-.55-.34-1.207-.48v1.933q0 .41-.293.703t-.703.293H7.57q-.07.375-.07.75 0 .773.293 1.459t.803 1.195q.51.51 1.195.803.686.293 1.459.293zM18 18q.926 0 1.746-.352.82-.351 1.436-.966.615-.616.966-1.43.352-.815.352-1.752 0-.926-.352-1.746-.351-.82-.966-1.436-.616-.615-1.436-.966Q18.926 9 18 9t-1.74.357q-.815.358-1.43.973t-.973 1.43q-.357.814-.357 1.74 0 .129.006.258t.017.258q.551.27 1.02.65t.838.855q.369.475.627 1.026.258.55.387 1.148Q17.18 18 18 18Z"}};
+  ICONS.database = { hex: '336791', path: 'M12 3C7.58 3 4 4.34 4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6c0-1.66-3.58-3-8-3zm0 2c3.87 0 6 1.07 6 1s-2.13 1-6 1-6-.93-6-1 2.13-1 6-1zm6 12.9c-.9.7-3.2 1.1-6 1.1s-5.1-.4-6-1.1v-2.5c1.5.9 3.7 1.3 6 1.3s4.5-.4 6-1.3v2.5zm0-5c-.9.7-3.2 1.1-6 1.1s-5.1-.4-6-1.1V8.4c1.5.9 3.7 1.3 6 1.3s4.5-.4 6-1.3v3.5z' };
+  ICONS.sparkle = { hex: '0F6CBD', path: 'M12 2l2.4 7.1L22 12l-7.6 2.9L12 22l-2.4-7.1L2 12l7.6-2.9z' };
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+  /* ---------------- data ---------------- */
+  const ROLES = [
+    { id: 'afterquery', title: 'Growth and Operations', org: 'Afterquery (Y Combinator)', when: 'Jan 2027 to present', cat: 'Operations', soon: true,
+      pts: ['Joining the <strong>growth and operations</strong> team at Afterquery, a <strong>Y Combinator-backed</strong> AI research lab that builds expert-written data to train frontier models.',
+            'Starting in <strong>January 2027</strong>, alongside my studies at the University of Toronto.'],
+      tools: [], skills: [] },
+    { id: 'dayforce', title: 'Technical Operations Intern', org: 'Dayforce', when: 'Sep 2026 to present', cat: 'Operations',
+      pts: ['<strong>Automated 10+ recurring Customer Success workflows</strong> with <strong>Microsoft Copilot</strong> across Outlook, Teams and Excel, defining requirements with team leads and testing outputs before rollout to <strong>cut manual effort by ~30%</strong>.',
+            'Planned and tracked <strong>timelines, deliverables and risks</strong> across <strong>10+ concurrent Customer Success initiatives</strong> in <strong>Smartsheet</strong> and <strong>Excel</strong>, alongside <strong>Jira</strong> and <strong>Asana</strong>, giving stakeholders one place to check status and flag blockers early.',
+            '<strong>Built 4 Power BI dashboards</strong> tracking operational KPIs and project outcomes, used in <strong>biweekly reviews</strong> with Technical Account Management, Sales and Solutions teams to spot trends and gaps.',
+            '<strong>Standardized 50+ process guides</strong>, workflow documents and how-tos into a single <strong>Confluence</strong> documentation hub for a <strong>100+ person team</strong>, cutting down on repeat questions and scattered resources.',
+            'Prepared <strong>PowerPoint</strong> updates summarizing project status and dashboard findings for cross-functional stakeholders, working across the <strong>Microsoft 365</strong> suite.'],
+      tools: ['copilot', 'smartsheet', 'excel', 'powerbi', 'confluence', 'jira', 'asana', 'powerpoint', 'teams', 'outlook'],
+      skills: ['process', 'reqs', 'auto', 'dash', 'doc', 'pm', 'stake'] },
+    { id: 'sentrex', title: 'Case Manager Intern', org: 'Sentrex Health Solutions', when: 'May to Aug 2026', cat: 'Operations',
+      pts: ['<strong>Managed 3 to 4 patient cases daily</strong> from intake to delivery in <strong>Salesforce CRM</strong>, acting as the main point of contact between patients, healthcare providers and insurers.',
+            '<strong>Resolved missing or conflicting documentation</strong> by following up directly with providers and insurers, keeping cases moving so patients received their medication on time.',
+            '<strong>Audited and cleaned Salesforce case records</strong> so the team could trust its reports, making it easier to spot patients who needed follow-ups.',
+            'Applied <strong>project management</strong> habits such as prioritizing, status tracking and clear handoffs to manage a daily caseload with several outside parties.'],
+      tools: ['salesforce'], skills: ['pm', 'stake'] },
+    { id: 'rotman', title: 'Research Assistant', org: 'MAPELab, Rotman School of Management, University of Toronto', when: 'Sep 2025 to Aug 2026', cat: 'Research',
+      pts: ['Conducted <strong>quantitative analysis of morality and affect research data</strong> in <strong>Python</strong>, applying <strong>statistical methods</strong> to examine relationships between emotional responses, moral judgments and behavioural patterns.',
+            '<strong>Built Python data pipelines</strong> to clean, transform and validate research datasets, processing <strong>10+ datasets</strong> and standardizing data structures to support <strong>reproducible</strong> statistical analysis across research projects.',
+            'Used <strong>SQL</strong> to query, join and aggregate structured research data, identifying trends and inconsistencies across participant responses and improving <strong>data integrity</strong>.',
+            'Worked as part of a <strong>research team</strong>, writing up findings as <strong>executive-style research reports</strong> for faculty, with results stated plainly.'],
+      tools: ['python', 'sql'], skills: ['data', 'stat', 'auto', 'write'] },
+    { id: 'ydd', title: 'Business and Financial Analyst', org: 'Your Downtown Doula (via Riipen)', when: 'Jan to Apr 2026', cat: 'Consulting',
+      pts: ['Analyzed <strong>Salesforce customer and operational data</strong> to identify behavioural trends, segment client patterns and uncover insights into service utilization and engagement, supporting <strong>data-driven business decisions</strong>.',
+            'Ran a <strong>quantitative competitive analysis across 10+ competitors</strong>, evaluating pricing, service offerings and market positioning to inform <strong>data-backed expansion strategy</strong>.',
+            'Applied <strong>statistical analysis to 150+ operational records</strong> to find process inefficiencies and recurring workflow patterns, informing improvements that <strong>reduced manual processing time by 30%</strong>.',
+            'Set up the team\'s project workflow in <strong>Jira</strong> and <strong>Asana</strong>.'],
+      tools: ['salesforce', 'jira', 'asana'], skills: ['data', 'stat', 'solve', 'process'] },
+    { id: 'peer', title: 'Peer Career Facilitator', org: 'Career Exploration and Education, University of Toronto', when: 'Sep 2025 to Mar 2026', cat: 'Programs',
+      pts: ['Led <strong>career workshops and one-on-one advising sessions</strong>, asking students about their goals and turning job search and networking concepts into practical next steps.',
+            'Ran <strong>7 to 10 employer events and workshops per semester</strong>, coordinating with external partners, peer teams and university staff to keep every event on schedule.',
+            'Planned <strong>logistics, schedules, budgets and communications</strong> for programs drawing <strong>200+ students per event</strong>, including the <strong>UofT Career Fair with 3,000+ attendees</strong>.',
+            'Designed <strong>PowerPoint</strong> presentations for workshops and facilitated employer info sessions with companies including <strong>Stripe and Google</strong>.'],
+      tools: ['powerpoint'], skills: ['pm', 'stake', 'facil', 'lead', 'mentor'] },
+    { id: 'munk', title: 'Research Assistant', org: 'Munk School of Global Affairs, University of Toronto', when: 'Oct 2025 to Mar 2026', cat: 'Research',
+      pts: ['Provided <strong>on-call research support</strong> to global affairs faculty, turning requests into finished analysis and clean, usable datasets.',
+            '<strong>Streamlined datasets and repeat processes</strong> in <strong>Excel and Python</strong>, replacing manual steps with reusable workflows.',
+            'Cleaned, organized and checked data before analysis so faculty could trust the numbers they were working from.',
+            'Supported a <strong>research team</strong> by handling data preparation and summaries that fed into faculty research.'],
+      tools: ['excel', 'python'], skills: ['data'] },
+    { id: 'uhn', title: 'Research Assistant', org: 'University Health Network', when: 'Jul to Dec 2025', cat: 'Research',
+      pts: ['Supported <strong>nutritional sciences research</strong> on plant-based diets as part of a clinical research team.',
+            'Queried, joined and analyzed study data with <strong>SQL</strong> and <strong>Python</strong>.',
+            'Used <strong>Excel</strong> to organize, check and summarize study data alongside the SQL and Python work.',
+            'Followed <strong>Good Clinical Practice (GCP)</strong> protocols when handling research data, keeping records accurate and compliant.'],
+      tools: ['sql', 'python', 'excel'], skills: ['data', 'stat'] },
+    { id: 'prollenium', title: 'Consulting Intern', org: 'Prollenium Medical Technologies', when: 'May to Aug 2024', cat: 'Consulting',
+      pts: ['<strong>Mapped As-Is business processes</strong> in the R&amp;D workflow with internal teams and presented <strong>3 To-Be improvement opportunities</strong> directly to company leadership.',
+            'Built a structured <strong>evaluation framework</strong> and leadership presentations from market and competitive analysis, directly informing a <strong>$3,000 risk mitigation decision</strong>.',
+            'Combined data from <strong>5+ internal sources</strong> in <strong>Excel</strong> into reports and recommendations that helped cross-functional teams track program performance and prioritize next steps.',
+            'Worked through R&amp;D workflow problems with a <strong>root cause analysis</strong> approach, then helped revise operating procedures to prevent a repeat.'],
+      tools: ['excel'], skills: ['process', 'reqs', 'rca', 'solve', 'stake'] }
+  ];
+
+  const ORGS = [
+    { id: 'notion', title: 'Campus Leader', org: 'Notion', when: 'Aug 2026 to present',
+      desc: 'Growing Notion\'s presence at the University of Toronto through <strong>events and community building</strong>.', tools: ['notion'], skills: ['lead', 'comm'] },
+    { id: 'insider', title: 'Growth Fellow', org: 'Intern Insider', when: 'Jul to Aug 2026',
+      desc: 'Completed a summer <strong>growth fellowship</strong> with a community that helps students navigate <strong>internships and early careers</strong>.', tools: [], skills: ['comm'] },
+    { id: 'ds3', title: 'Director of Outreach', org: 'Data Science & Statistics Society (DS3)', when: '',
+      desc: 'Leading <strong>outreach</strong> for a student society built around <strong>data science and statistics</strong>.', tools: [], skills: ['lead', 'comm'] },
+    { id: 'sunshine', title: 'Fundraising Director', org: 'Project Sunshine', when: '',
+      desc: 'Leading <strong>fundraising</strong> for Project Sunshine.', tools: [], skills: ['lead'] },
+    { id: 'queens', title: 'Founder and President', org: 'Queen\'s Photography Club', when: 'Year 1, Queen\'s University',
+      desc: 'Founded and ran a <strong>photography club</strong> at Queen\'s University before transferring to the University of Toronto.', tools: [], skills: ['lead'] }
+  ];
+
+  const PROJECTS = [
+    { id: 'strika', name: 'Strika', kind: 'Mobile app', stack: 'React Native, Expo, Supabase',
+      desc: 'A <strong>FIFA social app</strong> where football fans connect, track games and build community.',
+      tools: ['supabase', 'github'], skills: [], link: ['https://github.com/zainabbk/strika', 'View code'] },
+    { id: 'voiceprint', name: 'Voiceprint AI', kind: 'AI, IBM watsonx hackathon', stack: 'Next.js, Firebase, IBM Granite',
+      desc: 'Builds a <strong>personal voice profile</strong> from your writing, then <strong>scores new drafts</strong> for consistency.',
+      tools: ['ibm', 'github'], skills: ['auto'], link: ['https://github.com/voiceprint-ai/voiceprint-ai', 'View code'] },
+    { id: 'splice', name: 'Splice Site Quantification', kind: 'Computational biology, Toronto Bioinformatics Hackathon (TBH)', stack: '',
+      desc: 'Built at the <strong>Toronto Bioinformatics Hackathon (TBH)</strong>: a cross-species framework that <strong>measures splice site strength</strong> and shows evolutionary patterns in vertebrate splicing.',
+      tools: [], skills: ['data', 'stat'], link: ['https://devpost.com/software/splice-site-strength-quantification', 'View project'] }
+  ];
+
+  const TOOL_GROUPS = ['Project and process', 'Data and analytics', 'Microsoft 365', 'Systems, AI and build'];
+  const TOOLS = [
+    { id: 'jira', name: 'Jira', group: 0, icon: 'jira' },
+    { id: 'confluence', name: 'Confluence', group: 0, icon: 'confluence' },
+    { id: 'asana', name: 'Asana', group: 0, icon: 'asana' },
+    { id: 'smartsheet', name: 'Smartsheet', group: 0, mono: 'SS', hex: '0057B8' },
+    { id: 'notion', name: 'Notion', group: 0, icon: 'notion' },
+    { id: 'powerbi', name: 'Power BI', group: 1, icon: 'powerbi' },
+    { id: 'tableau', name: 'Tableau', group: 1, icon: 'tableau' },
+    { id: 'excel', name: 'Microsoft Excel', group: 1, icon: 'microsoftexcel', note: 'Advanced formulas, pivot tables and XLOOKUP.' },
+    { id: 'python', name: 'Python', group: 1, icon: 'python', note: 'Pandas, NumPy and SciPy.' },
+    { id: 'r', name: 'R', group: 1, icon: 'r' },
+    { id: 'sql', name: 'SQL', group: 1, icon: 'database' },
+    { id: 'copilot', name: 'Microsoft Copilot', group: 2, icon: 'sparkle', note: 'Used to automate workflows across Outlook, Teams and Excel.' },
+    { id: 'powerpoint', name: 'PowerPoint', group: 2, icon: 'microsoftpowerpoint' },
+    { id: 'teams', name: 'Teams', group: 2, icon: 'microsoftteams' },
+    { id: 'outlook', name: 'Outlook', group: 2, icon: 'microsoftoutlook' },
+    { id: 'sharepoint', name: 'SharePoint', group: 2, icon: 'microsoftsharepoint' },
+    { id: 'salesforce', name: 'Salesforce', group: 3, icon: 'salesforce' },
+    { id: 'gcp', name: 'Google Cloud', group: 3, icon: 'googlecloud' },
+    { id: 'supabase', name: 'Supabase', group: 3, icon: 'supabase' },
+    { id: 'ibm', name: 'IBM watsonx', group: 3, icon: 'ibm' },
+    { id: 'github', name: 'GitHub', group: 3, icon: 'github' },
+    { id: 'html', name: 'HTML and CSS', group: 3, icon: 'html5' }
+  ];
+
+  const SKILL_GROUPS = ['Technical', 'Professional'];
+  const SKILLS = [
+    { id: 'process', name: 'Process mapping (As-Is and To-Be)', group: 0, blurb: 'Mapping how work runs <strong>today</strong>, then designing what it should look like <strong>next</strong>, so gaps and handoffs become visible.' },
+    { id: 'reqs', name: 'Requirements gathering', group: 0, blurb: 'Working with the people who do the job to define <strong>what a solution has to do</strong> before anything is built or automated.' },
+    { id: 'auto', name: 'Process automation and AI', group: 0, blurb: 'Replacing <strong>repeat manual steps</strong> with <strong>AI assistants, scripts and pipelines</strong>, and testing the output before it rolls out.' },
+    { id: 'data', name: 'Data analysis', group: 0, blurb: '<strong>Cleaning messy data</strong> and analyzing it in <strong>Python, R, SQL and Excel</strong>, from research datasets to operational records.' },
+    { id: 'stat', name: 'Statistical analysis', group: 0, blurb: 'Applying <strong>statistical methods</strong> to find patterns that hold up, as a statistics student and in research and business analysis.' },
+    { id: 'dash', name: 'Dashboards and KPI reporting', group: 0, blurb: 'Building <strong>Power BI dashboards</strong> that teams actually use in their regular reviews.' },
+    { id: 'doc', name: 'Documentation', group: 0, blurb: 'Turning scattered how-tos into <strong>one hub people can find</strong> and trust.' },
+    { id: 'rca', name: 'Root cause analysis', group: 0, blurb: 'Tracing a recurring problem back to <strong>the step that causes it</strong>, then fixing that step.' },
+    { id: 'pm', name: 'Project planning and coordination', group: 1, blurb: '<strong>Planning timelines, deliverables and risks</strong> across several initiatives at once. Certified Associate in Project Management (<strong>CAPM</strong>) candidate with the Project Management Institute.' },
+    { id: 'stake', name: 'Client and stakeholder management', group: 1, blurb: 'Keeping several teams and outside parties aligned on <strong>what is being done, by whom, and by when</strong>.' },
+    { id: 'facil', name: 'Workshop facilitation', group: 1, blurb: 'Running <strong>workshops and info sessions</strong> with students and employers, and turning concepts into next steps.' },
+    { id: 'solve', name: 'Problem solving', group: 1, blurb: 'Breaking an <strong>unclear problem</strong> into parts and working through them in order.' },
+    { id: 'lead', name: 'Leadership', group: 1, blurb: 'Running <strong>programs, societies and communities</strong> and bringing other students with me.' },
+    { id: 'write', name: 'Research writing', group: 1, blurb: 'Writing <strong>executive-style reports</strong> where the finding comes first.' },
+    { id: 'mentor', name: 'Mentorship', group: 1, blurb: 'Advising students <strong>one on one</strong> on resumes and early careers.' },
+    { id: 'comm', name: 'Community building', group: 1, blurb: 'Building <strong>groups people want to come back to</strong>, on campus and beyond.' }
+  ];
+
+  const STEPS = [
+    { id: 'research', name: 'Research and understand', bpm: 'Discovery',
+      blurb: 'Every project starts with <strong>discovery</strong>: the data, the problem and the people involved. I check the data before relying on it, test for patterns that hold up, and write findings as short, clear readouts for the team.',
+      proof: ['Built Python pipelines that cleaned and validated <strong>10+ research datasets</strong> at Rotman, so the analysis could be repeated.',
+              'Analyzed <strong>150+ operational records</strong> and benchmarked <strong>10+ competitors</strong> to guide a business decision.',
+              'Queried and analyzed study data with <strong>SQL, Python and Excel</strong> in clinical research under GCP protocols.',
+              'Wrote findings up as <strong>executive-style research reports</strong> with the result stated first.'],
+      roles: ['rotman', 'uhn', 'munk', 'ydd'], tools: ['python', 'sql', 'excel'] },
+    { id: 'map', name: 'Map the process', bpm: 'Process modeling',
+      blurb: 'This is the core of <strong>business process management (BPM)</strong>. I run <strong>process discovery</strong> with the people who do the work, map the <strong>As-Is</strong>, gather <strong>requirements</strong>, then model the <strong>To-Be</strong> and rank the improvements. Toggle the example below to see the difference.',
+      proof: ['Mapped As-Is processes and presented <strong>3 To-Be improvements</strong> directly to company leadership at Prollenium.',
+              'Defined requirements with team leads <strong>before</strong> each Customer Success workflow was automated at Dayforce.',
+              'Standardized <strong>50+ process guides</strong> into one Confluence hub for a <strong>100+ person team</strong>.',
+              'Used <strong>root cause analysis</strong> to trace R&amp;D workflow problems to the step causing them, then helped revise the operating procedure.'],
+      roles: ['prollenium', 'dayforce', 'ydd'], tools: ['confluence', 'jira', 'asana'], flow: true },
+    { id: 'automate', name: 'Automate and measure', bpm: 'Optimization and automation',
+      blurb: '<strong>Process optimization</strong> and <strong>intelligent automation</strong>: repeat steps go to AI assistants, scripts and pipelines, then <strong>KPIs and dashboards</strong> show the result. That measurement is how a process keeps improving after launch.',
+      proof: ['Automated <strong>10+ workflows</strong> with <strong>Microsoft Copilot</strong> across Outlook, Teams and Excel, cutting manual effort by <strong>~30%</strong>.',
+              'Built <strong>4 Power BI dashboards</strong> that teams used in biweekly KPI reviews.',
+              'Found process inefficiencies in the data that <strong>reduced manual processing time by 30%</strong> at Your Downtown Doula.',
+              'Built <strong>Voiceprint AI</strong> on <strong>IBM watsonx</strong> (Granite models) at a hackathon.'],
+      roles: ['dayforce', 'rotman', 'ydd'], tools: ['copilot', 'powerbi', 'python', 'ibm'] },
+    { id: 'deliver', name: 'Deliver with stakeholders', bpm: 'Implementation and adoption',
+      blurb: 'An improvement only counts once people use it. I keep the plan, risks and status in one place, run <strong>workshops</strong> that support <strong>change management and adoption</strong>, and present findings in <strong>PowerPoint</strong> readouts for stakeholders.',
+      proof: ['Tracked <strong>10+ concurrent initiatives</strong> in Smartsheet and Excel, so stakeholders could see status and blockers early.',
+              'Prepared <strong>PowerPoint</strong> status updates and dashboard readouts for cross-functional teams at Dayforce.',
+              'Ran <strong>7 to 10 employer events per semester</strong> and built workshop <strong>PowerPoint</strong> decks, including a career fair with <strong>3,000+ attendees</strong>.',
+              'Handled <strong>3 to 4 cases a day</strong> as the main point of contact between patients, providers and insurers.'],
+      roles: ['dayforce', 'peer', 'sentrex'], tools: ['smartsheet', 'powerpoint', 'teams'] }
+  ];
+
+  /* ---------------- helpers ---------------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const by = (arr, id) => arr.find(x => x.id === id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = () => matchMedia('(max-width: 860px)').matches;
+
+  const TABS = ['about', 'approach', 'experience', 'tools', 'skills', 'projects', 'community'];
+  const state = { tab: 'about', filter: 'All', sel: { approach: 'research', experience: 'dayforce', tools: 'python', skills: 'pm', projects: 'strika', community: null } };
+
+  function iconHTML(t) {
+    if (t.mono) return '<b class="mono">' + t.mono + '</b>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS[t.icon].path + '"/></svg>';
   }
-  resize();
-  window.addEventListener('resize', resize);
+  const brand = t => '#' + (t.hex || ICONS[t.icon].hex);
 
-  let mouseX = 0, mouseY = 0;
-  const sparkles = [];
+  function toolPill(id) {
+    const t = by(TOOLS, id);
+    return '<button class="pill" data-go="tools:' + id + '" style="--brand:' + brand(t) + '">' + iconHTML(t) + t.name + '</button>';
+  }
+  function skillPill(id) {
+    return '<button class="pill plain" data-go="skills:' + id + '">' + by(SKILLS, id).name + '</button>';
+  }
 
-  document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    cursor.style.left = mouseX + 'px';
-    cursor.style.top = mouseY + 'px';
-    if (Math.random() < 0.35) {
-      const colors = ['rgba(168,180,200,', 'rgba(201,189,232,', 'rgba(232,196,212,'];
-      sparkles.push({
-        x: mouseX + (Math.random() - 0.5) * 10,
-        y: mouseY + (Math.random() - 0.5) * 10,
-        size: Math.random() * 2 + 0.5,
-        alpha: 0.9,
-        vx: (Math.random() - 0.5) * 0.7,
-        vy: (Math.random() - 0.5) * 0.7 - 0.4,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      });
+  /* where something was used: roles, organizations, projects */
+  function refsFor(kind, id) {
+    const out = [];
+    ROLES.forEach(r => { if (r[kind].includes(id)) out.push({ tab: 'experience', id: r.id, t: r.title, s: r.org }); });
+    ORGS.forEach(o => { if (o[kind].includes(id)) out.push({ tab: 'community', id: o.id, t: o.title, s: o.org }); });
+    PROJECTS.forEach(p => { if (p[kind].includes(id)) out.push({ tab: 'projects', id: p.id, t: p.name, s: p.kind }); });
+    return out;
+  }
+  function refButtons(list) {
+    return list.map(r => '<button class="row" data-go="' + r.tab + ':' + r.id + '"><b>' + r.t + '</b><span>' + r.s + '</span></button>').join('');
+  }
+
+  /* ---------------- approach ---------------- */
+  function renderApList() {
+    $('#ap-list').innerHTML = STEPS.map((s, i) =>
+      '<button class="item" data-sel="approach:' + s.id + '" aria-current="' + (state.sel.approach === s.id) + '"><span class="n"><span class="num">' + (i + 1) + '</span>' + s.name + '</span></button>').join('');
+  }
+  function renderApDetail(animate) {
+    const i = STEPS.findIndex(s => s.id === state.sel.approach);
+    const s = STEPS[i];
+    const next = STEPS[i + 1];
+    const refs = s.roles.map(id => { const r = by(ROLES, id); return { tab: 'experience', id: r.id, t: r.title, s: r.org }; });
+    const el = $('#ap-detail');
+    el.innerHTML =
+      '<h2 class="t">' + s.name + '</h2>' +
+      '<p class="kind">Step ' + (i + 1) + ' of ' + STEPS.length + ', ' + s.bpm + '</p>' +
+      '<p class="lead">' + s.blurb + '</p>' +
+      (s.flow ? flowHTML() : '') +
+      '<ul class="pts">' + s.proof.map(p => '<li>' + p + '</li>').join('') + '</ul>' +
+      '<div class="links">' +
+        '<div><h4>Where it shows up</h4>' + refButtons(refs) + '</div>' +
+        '<div><h4>Tools</h4><div class="wrap">' + s.tools.map(toolPill).join('') + '</div></div>' +
+        (next ? '<div><button class="pill step" data-sel="approach:' + next.id + '">Next: ' + next.name + '</button></div>' : '') +
+      '</div>';
+    if (animate) bump(el);
+  }
+
+  /* As-Is / To-Be example */
+  const FLOW = {
+    as: { steps: [['Request arrives by email', 'man'], ['Copy details into a spreadsheet', 'man'], ['Chase the approver', 'man'], ['Re-enter in the tracker', 'man'], ['Write the status update by hand', 'man']],
+          note: '<b>5 steps, all manual.</b> Every handoff is a chance to drop something.' },
+    to: { steps: [['Request logged once', ''], ['Copilot drafts and routes it', 'auto'], ['Dashboard updates itself', 'auto']],
+          note: '<b>3 steps, 2 automated.</b> Same outcome, about <b>30% less manual effort</b> in the Dayforce workflows.' }
+  };
+  function flowSteps(v) {
+    return FLOW[v].steps.map((x, i) => '<span class="stp ' + x[1] + '" style="animation-delay:' + i * 60 + 'ms">' + x[0] + '</span>').join('');
+  }
+  function flowHTML() {
+    return '<div class="flow" id="flow"><div class="flow-top"><div class="switch" data-v="as"><i></i><button type="button" data-flow="as" aria-pressed="true">As-Is</button><button type="button" data-flow="to" aria-pressed="false">To-Be</button></div><p>Illustrative example</p></div>' +
+      '<div class="steps" id="steps">' + flowSteps('as') + '</div><p class="flow-note" id="flow-note">' + FLOW.as.note + '</p></div>';
+  }
+
+  /* ---------------- experience ---------------- */
+  const CATS = ['All', 'Operations', 'Research', 'Consulting', 'Programs'];
+  function renderExpFilters() {
+    $('#exp-filters').innerHTML = CATS.map(c => '<button class="chip" data-filter="' + c + '" aria-pressed="' + (state.filter === c) + '">' + c + '</button>').join('');
+  }
+  function renderExpList() {
+    const rows = ROLES.filter(r => state.filter === 'All' || r.cat === state.filter);
+    $('#exp-list').innerHTML = rows.map(r =>
+      '<button class="item" data-sel="experience:' + r.id + '" aria-current="' + (state.sel.experience === r.id) + '">' +
+      '<span class="n">' + r.title + '</span><span class="o">' + r.org + '</span><span class="d">' + r.when + '</span></button>').join('');
+  }
+  function renderExpDetail(animate) {
+    const r = by(ROLES, state.sel.experience);
+    const el = $('#exp-detail');
+    el.innerHTML =
+      '<h2 class="t">' + r.title + '</h2>' +
+      '<div class="meta"><span class="org">' + r.org + '</span><span class="when">' + r.when + '</span>' + (r.soon ? '<span class="soon">Starts January 2027</span>' : '') + '</div>' +
+      '<ul class="pts">' + r.pts.map(p => '<li>' + p + '</li>').join('') + '</ul>' +
+      '<div class="links">' +
+        (r.tools.length ? '<div><h4>Tools used</h4><div class="wrap">' + r.tools.map(toolPill).join('') + '</div></div>' : '') +
+        (r.skills.length ? '<div><h4>Skills shown</h4><div class="wrap">' + r.skills.map(skillPill).join('') + '</div></div>' : '') +
+      '</div>';
+    if (animate) bump(el);
+  }
+
+  /* ---------------- tools ---------------- */
+  function renderToolList() {
+    $('#tool-list').innerHTML = TOOL_GROUPS.map((g, gi) =>
+      '<div class="group"><h3>' + g + '</h3><div class="grid">' +
+      TOOLS.filter(t => t.group === gi).map(t =>
+        '<button class="tile" data-sel="tools:' + t.id + '" aria-current="' + (state.sel.tools === t.id) + '" style="--brand:' + brand(t) + '">' + iconHTML(t) + '<span>' + t.name + '</span></button>').join('') +
+      '</div></div>').join('');
+  }
+  function renderToolDetail(animate) {
+    const t = by(TOOLS, state.sel.tools);
+    const refs = refsFor('tools', t.id);
+    const el = $('#tool-detail');
+    el.innerHTML =
+      '<div class="logo-big" style="--brand:' + brand(t) + '">' + iconHTML(t) + '</div>' +
+      '<h2 class="t">' + t.name + '</h2>' +
+      '<p class="kind">' + TOOL_GROUPS[t.group] + '</p>' +
+      (t.note ? '<p class="lead">' + t.note + '</p>' : '') +
+      (refs.length ? '<div class="links"><div><h4>Where I\'ve used it</h4>' + refButtons(refs) + '</div></div>' : '<p class="lead">Working proficiency.</p>');
+    if (animate) bump(el);
+  }
+
+  /* ---------------- skills ---------------- */
+  function renderSkillList() {
+    $('#skill-list').innerHTML = SKILL_GROUPS.map((g, gi) =>
+      '<div class="sk-group"><h3>' + g + '</h3>' +
+      SKILLS.filter(s => s.group === gi).map(s =>
+        '<button class="item" data-sel="skills:' + s.id + '" aria-current="' + (state.sel.skills === s.id) + '"><span class="n">' + s.name + '</span></button>').join('') +
+      '</div>').join('');
+  }
+  function renderSkillDetail(animate) {
+    const s = by(SKILLS, state.sel.skills);
+    const refs = refsFor('skills', s.id);
+    const el = $('#skill-detail');
+    el.innerHTML =
+      '<h2 class="t">' + s.name + '</h2>' +
+      '<p class="kind">' + SKILL_GROUPS[s.group] + '</p>' +
+      '<p class="lead">' + s.blurb + '</p>' +
+      (refs.length ? '<div class="links"><div><h4>Where I\'ve shown it</h4>' + refButtons(refs) + '</div></div>' : '');
+    if (animate) bump(el);
+  }
+
+  /* ---------------- projects ---------------- */
+  function renderProjects() {
+    $('#proj-list').innerHTML = PROJECTS.map(p => {
+      const open = state.sel.projects === p.id;
+      return '<article class="proj" data-open="' + open + '">' +
+        '<button data-sel="projects:' + p.id + '" aria-expanded="' + open + '"><span class="pn">' + p.name + '</span><span class="pk">' + p.kind + '</span><span class="pm" aria-hidden="true"></span></button>' +
+        '<div class="body"><div><div class="inner"><p>' + p.desc + '</p>' +
+        (p.stack ? '<p class="stack">Built with ' + p.stack + '</p>' : '') +
+        ((p.tools.length || p.skills.length) ? '<div class="links"><div class="wrap">' + p.tools.map(toolPill).join('') + p.skills.map(skillPill).join('') + '</div></div>' : '') +
+        '<a class="go" href="' + p.link[0] + '" target="_blank" rel="noopener">' + p.link[1] + '</a>' +
+        '</div></div></div></article>';
+    }).join('') + '';
+  }
+
+  /* ---------------- community ---------------- */
+  function renderOrgs() {
+    $('#org-list').innerHTML = ORGS.map(o =>
+      '<div class="orow" id="org-' + o.id + '" aria-current="' + (state.sel.community === o.id) + '">' +
+      '<b>' + o.title + '</b><span class="oo">' + o.org + '</span>' + (o.when ? '<span class="ow">' + o.when + '</span>' : '') +
+      '<p>' + o.desc + '</p>' +
+      (o.skills.length || o.tools.length ? '<div class="links" style="margin-top:10px"><div class="wrap">' + o.tools.map(toolPill).join('') + o.skills.map(skillPill).join('') + '</div></div>' : '') +
+      '</div>').join('');
+  }
+
+  function bump(el) { if (reduce) return; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+
+  /* ---------------- navigation ---------------- */
+  function updateInk() {
+    const tab = $('.tab[data-tab="' + state.tab + '"]');
+    const ink = $('#ink');
+    ink.style.width = tab.offsetWidth + 'px';
+    ink.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+    if (narrow()) tab.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+
+  function paint(tab) {
+    state.tab = tab;
+    $$('.view').forEach(v => { v.hidden = v.id !== tab; });
+    $$('.tab').forEach(t => {
+      const on = t.dataset.tab === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+    });
+    if (tab === 'approach') { renderApList(); renderApDetail(false); }
+    if (tab === 'experience') { renderExpFilters(); renderExpList(); renderExpDetail(false); }
+    if (tab === 'tools') { renderToolList(); renderToolDetail(false); }
+    if (tab === 'skills') { renderSkillList(); renderSkillDetail(false); }
+    if (tab === 'projects') renderProjects();
+    if (tab === 'community') renderOrgs();
+    updateInk();
+    const v = $('#' + tab); if (v) v.scrollTop = 0;
+    if (narrow()) scrollTo(0, 0);
+    if (tab === 'community' && state.sel.community) {
+      const row = $('#org-' + state.sel.community);
+      if (row) row.scrollIntoView({ block: 'center' });
     }
+  }
+
+  function show(tab) {
+    if (!TABS.includes(tab)) tab = 'about';
+    if (location.hash !== '#' + tab) { try { history.replaceState(null, '', '#' + tab); } catch (err) {} }
+    if (document.startViewTransition && !reduce && tab !== state.tab) document.startViewTransition(() => paint(tab));
+    else paint(tab);
+  }
+
+  function go(target) {
+    const [tab, id] = target.split(':');
+    if (id) {
+      state.sel[tab] = id;
+      if (tab === 'experience') {
+        const r = by(ROLES, id);
+        if (state.filter !== 'All' && state.filter !== r.cat) state.filter = 'All';
+      }
+    }
+    show(tab);
+  }
+
+  function select(target, el) {
+    const [tab, id] = target.split(':');
+    state.sel[tab] = id;
+    if (tab === 'projects') {
+      const art = el.closest('.proj');
+      const open = art.dataset.open !== 'true';
+      $$('.proj').forEach(p => { p.dataset.open = 'false'; p.querySelector('button').setAttribute('aria-expanded', 'false'); });
+      art.dataset.open = open;
+      art.querySelector('button').setAttribute('aria-expanded', open);
+      state.sel.projects = open ? id : null;
+      return;
+    }
+    $$('.list [data-sel^="' + tab + ':"]').forEach(i => i.setAttribute('aria-current', i.dataset.sel === target));
+    if (tab === 'approach') renderApDetail(true);
+    if (tab === 'experience') renderExpDetail(true);
+    if (tab === 'tools') renderToolDetail(true);
+    if (tab === 'skills') renderSkillDetail(true);
+    if (narrow()) { const d = $('#' + tab + ' .detail'); if (d) d.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  }
+
+  document.addEventListener('click', e => {
+    const fl = e.target.closest('[data-flow]');
+    if (fl) {
+      const v = fl.dataset.flow, sw = fl.parentElement;
+      sw.dataset.v = v;
+      $$('button', sw).forEach(b => b.setAttribute('aria-pressed', b === fl));
+      $('#steps').innerHTML = flowSteps(v); $('#flow-note').innerHTML = FLOW[v].note;
+      return;
+    }
+    const g = e.target.closest('[data-go]');
+    if (g) { e.preventDefault(); go(g.dataset.go); return; }
+    const s = e.target.closest('[data-sel]');
+    if (s) { select(s.dataset.sel, s); return; }
+    const f = e.target.closest('[data-filter]');
+    if (f) {
+      state.filter = f.dataset.filter;
+      const rows = ROLES.filter(r => state.filter === 'All' || r.cat === state.filter);
+      if (!rows.some(r => r.id === state.sel.experience)) state.sel.experience = rows[0].id;
+      renderExpFilters(); renderExpList(); renderExpDetail(true);
+      return;
+    }
+    const t = e.target.closest('.tab');
+    if (t) show(t.dataset.tab);
   });
 
-  function checkBioOverflow() {
-    const el = document.querySelector('.bio-scroll');
-    if (!el) return;
-    el.classList.toggle('is-overflowing', el.scrollHeight > el.clientHeight + 1);
-  }
-  checkBioOverflow();
-  window.addEventListener('resize', checkBioOverflow);
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(checkBioOverflow);
-  }
+  $('.tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = TABS.indexOf(state.tab) + (e.key === 'ArrowRight' ? 1 : -1);
+    const next = TABS[(i + TABS.length) % TABS.length];
+    show(next);
+    $('.tab[data-tab="' + next + '"]').focus();
+  });
 
-  function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = sparkles.length - 1; i >= 0; i--) {
-      const s = sparkles[i];
-      s.x += s.vx; s.y += s.vy; s.alpha -= 0.022;
-      if (s.alpha <= 0) { sparkles.splice(i, 1); continue; }
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-      ctx.fillStyle = s.color + s.alpha + ')';
-      ctx.fill();
-    }
-    requestAnimationFrame(animate);
-  }
-  animate();
+  addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TABS.includes(h) && h !== state.tab) show(h); });
+  addEventListener('resize', updateInk);
+
+  /* brand icon cycles */
+  (function () {
+    const gs = $$('#brand .g'); let i = 0, last = 0;
+    const next = () => { if (Date.now() - last < 350) return; last = Date.now(); gs[i].classList.remove('on'); i = (i + 1) % gs.length; gs[i].classList.add('on'); };
+    const b = $('#brand'); b.addEventListener('mouseenter', next); b.addEventListener('click', next);
+  })();
+
+  /* hero letters */
+  (function () {
+    const h = $('#hero');
+    h.innerHTML = h.innerHTML.split(/(<br\s*\/?>)/).map(part => part.startsWith('<br') ? part : part.replace(/./g, c => '<span class="ch" aria-hidden="true">' + c + '</span>')).join('');
+  })();
+
+  /* shelf objects */
+  (function () {
+    let score = 0;
+    $$('#shelf .obj').forEach(o => o.addEventListener('click', e => {
+      if (o.tagName === 'A') return;
+      o.classList.toggle('on');
+      if (o.classList.contains('cam') && !reduce) { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+      if (o.classList.contains('pad')) {
+        score += 10; $('#padlabel').textContent = 'Score ' + score;
+        const p = document.createElement('span'); p.className = 'plus'; p.textContent = '+10'; o.appendChild(p); setTimeout(() => p.remove(), 800);
+      }
+    }));
+  })();
+
+  /* Toronto clock */
+  (function () {
+    const el = $('#clock');
+    const fmt = new Intl.DateTimeFormat('en-CA', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Toronto' });
+    const tick = () => { el.textContent = 'Toronto, ' + fmt.format(new Date()); };
+    tick(); setInterval(tick, 20000);
+  })();
+
+  /* copy email */
+  (function () {
+    const b = $('#copy'); const label = b.textContent;
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(label); b.textContent = 'Copied to clipboard'; }
+      catch (err) { b.textContent = 'Select and copy: ' + label; }
+      setTimeout(() => { b.textContent = label; }, 1800);
+    });
+  })();
+
+  /* sparkle cursor (mouse only) */
+  (function () {
+    if (!matchMedia('(pointer: fine)').matches) return;
+    document.documentElement.classList.add('has-cursor');
+    const dot = $('#dot'), canvas = $('#sparkles'), ctx = canvas.getContext('2d');
+    const sparks = [], palette = ['142,11,29', '10,10,10', '200,50,65'];
+    const size = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    size(); addEventListener('resize', size);
+    addEventListener('mousemove', e => {
+      dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
+      if (reduce || Math.random() > 0.35) return;
+      sparks.push({ x: e.clientX + (Math.random() - .5) * 10, y: e.clientY + (Math.random() - .5) * 10, r: Math.random() * 2 + .6, a: .85,
+        vx: (Math.random() - .5) * .7, vy: (Math.random() - .5) * .7 - .4, c: palette[Math.floor(Math.random() * palette.length)] });
+    });
+    (function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]; s.x += s.vx; s.y += s.vy; s.a -= .022;
+        if (s.a <= 0) { sparks.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fillStyle = 'rgba(' + s.c + ',' + s.a + ')'; ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    })();
+  })();
+
+  /* start */
+  const first = location.hash.slice(1);
+  paint(TABS.includes(first) ? first : 'about');
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateInk);
 </script>
-
 </body>
 </html>
